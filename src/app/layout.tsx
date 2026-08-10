@@ -1,0 +1,99 @@
+import type { Metadata, Viewport } from "next";
+import { Archivo, Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import { SmoothScroll } from "@/components/smooth-scroll";
+import { site } from "@/lib/site";
+import "./globals.css";
+
+/* Display face: squared terminals and a width axis that echoes the
+   geometry of the ProDevs wordmark. */
+const archivo = Archivo({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-archivo",
+  axes: ["wdth"],
+  display: "swap",
+});
+
+const instrument = Instrument_Sans({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-instrument",
+  display: "swap",
+});
+
+/* Utility voice — the code vernacular the brand already speaks. */
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-jetbrains",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://prodevs.com.tr"),
+  title: {
+    default: "ProDevs — Web sitesi değil, deneyim kuruyoruz",
+    template: "%s · ProDevs",
+  },
+  description:
+    "ProDevs, markanız için yüksek performanslı, animasyonlu web siteleri tasarlar ve geliştirir. React, Next.js, TypeScript ve GSAP ile kurulan deneyimler.",
+  keywords: [
+    "web tasarım",
+    "web sitesi yapımı",
+    "Next.js ajans",
+    "React geliştirme",
+    "kurumsal web sitesi",
+    "e-ticaret sitesi",
+    "GSAP animasyon",
+  ],
+  openGraph: {
+    title: "ProDevs — Web sitesi değil, deneyim kuruyoruz",
+    description:
+      "Yüksek performanslı, animasyonlu web siteleri. React, Next.js, TypeScript, GSAP.",
+    locale: "tr_TR",
+    type: "website",
+  },
+  icons: { icon: "/favicon.svg" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#05090c",
+  colorScheme: "dark",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html
+      lang="tr"
+      className={`${archivo.variable} ${instrument.variable} ${jetbrains.variable}`}
+    >
+      <body>
+        <a
+          href="#icerik"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-signal focus:px-5 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-ink"
+        >
+          İçeriğe geç
+        </a>
+        <SmoothScroll>{children}</SmoothScroll>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "ProfessionalService",
+              name: site.name,
+              description: site.tagline,
+              telephone: site.phone,
+              email: site.email,
+              areaServed: "TR",
+              address: {
+                "@type": "PostalAddress",
+                addressLocality: site.city,
+                addressCountry: "TR",
+              },
+            }),
+          }}
+        />
+      </body>
+    </html>
+  );
+}

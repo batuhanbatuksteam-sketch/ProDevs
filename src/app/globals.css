@@ -1,0 +1,311 @@
+@import "tailwindcss";
+
+/* ============================================================
+   ProDevs — design tokens
+   Palette: alpine blue-hour dark, brand green from the logo,
+   one warm ember accent so the page isn't a single-accent cliché.
+   ============================================================ */
+@theme {
+  --color-ink: #05090c;
+  --color-ink-2: #0a1219;
+  --color-ridge: #16232e;
+  --color-line: #1e2f3d;
+  /* Quiet-but-legible: 3.8:1 on --color-ink, so large numerals can recede
+     without dropping below the WCAG large-text floor. */
+  --color-slate: #536b7d;
+  --color-haze: #7e97ab;
+  --color-mist: #c6d6e2;
+  --color-chalk: #eef4f8;
+
+  --color-signal: #17c964;
+  --color-signal-dim: #0e8f45;
+  --color-signal-deep: #06381f;
+
+  --color-ember: #f2a65a;
+
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+}
+
+/* ---------- base ---------- */
+* {
+  border-color: var(--color-line);
+}
+
+html {
+  background-color: var(--color-ink);
+  /* Lenis drives scrolling; native smooth-scroll would fight it. */
+  scroll-behavior: auto;
+}
+
+body {
+  background-color: var(--color-ink);
+  color: var(--color-mist);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--color-signal);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Scrollbar, tuned to the palette rather than left as OS default. */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-ink);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-ridge);
+  border-radius: 99px;
+  border: 2px solid var(--color-ink);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-signal-dim);
+}
+
+/* ---------- type roles ----------
+   These live in @layer components on purpose. Unlayered rules outrank every
+   layered one, so leaving them bare would let `.display` quietly beat
+   `text-signal` and friends on the same element. */
+@layer components {
+  .display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 0.92;
+    color: var(--color-chalk);
+    font-variation-settings: "wdth" 112;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-signal);
+  }
+
+  .tech-tag {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-haze);
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 84rem;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+  @media (min-width: 1024px) {
+    .shell {
+      padding-inline: 3rem;
+    }
+  }
+}
+
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   Parallax hero — layered depth stack.
+   Each layer is a pre-cut alpha plate; GSAP drives yPercent only,
+   so the whole rig stays on the compositor.
+   ============================================================ */
+.parallax__header {
+  position: relative;
+  height: 100svh;
+  min-height: 40rem;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0c1b28 0%, #0a141d 55%, var(--color-ink) 100%);
+}
+
+.parallax__visuals {
+  position: absolute;
+  inset: 0;
+}
+
+/* Scrim under the fixed header — the sky is bright enough to swallow
+   white nav text without it — plus a vignette to hold the eye centre. */
+.parallax__sky-scrim {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 34%;
+  background: linear-gradient(180deg, rgb(3 8 12 / 0.86) 0%, rgb(3 8 12 / 0.42) 46%, transparent 100%);
+  pointer-events: none;
+}
+
+.parallax__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 78% at 50% 42%, transparent 38%, rgb(3 8 12 / 0.55) 100%),
+    linear-gradient(180deg, transparent 55%, rgb(3 8 12 / 0.5) 100%);
+}
+
+.parallax__layers {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  overflow: hidden;
+}
+
+.parallax__layer-img {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: 100%;
+  min-width: 78rem;
+  height: auto;
+  object-fit: cover;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Aerial perspective, graded: each plate is darker and cooler than the one
+   behind it, which is what sells the depth once they start moving. */
+.parallax__layer--far {
+  top: 0;
+  bottom: auto;
+  height: 74%;
+  object-fit: cover;
+  filter: saturate(0.72) brightness(0.66) contrast(1.04);
+}
+
+.parallax__layer--mid {
+  bottom: 14%;
+  filter: saturate(0.78) brightness(0.5) contrast(1.08);
+}
+
+.parallax__layer--near {
+  bottom: -16%;
+  filter: brightness(0.26) contrast(1.15);
+}
+
+/* Nudged below optical centre so the near ridge bites into the wordmark —
+   that overlap is the whole point of putting the brand inside the stack. */
+.parallax__layer-title {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-block-start: 7vh;
+  padding-inline: 1.5rem;
+  will-change: transform;
+  pointer-events: none;
+  /* No z-index on purpose: DOM order must keep the near ridge painting
+     over the wordmark. Raising this would flatten the whole illusion. */
+}
+
+/* Fade the base of the hero into the page so the seam disappears. */
+.parallax__fade {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 26%;
+  background: linear-gradient(180deg, transparent, var(--color-ink) 88%);
+  pointer-events: none;
+}
+
+/* ============================================================
+   Scroll expansion — the media plate grows from card to full-bleed
+   while the two halves of the title separate around it.
+   ============================================================ */
+.expand__stage {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+/* The collapsed size lives here, not only in the GSAP tween. Without a base
+   size the element falls back to the video's intrinsic box — i.e. full
+   screen — so the card looked already-expanded while the section was still
+   scrolling into view, then snapped small the instant the pin engaged.
+   Keep these two values in sync with the `from` vars in scroll-expansion.tsx. */
+.expand__media {
+  position: relative;
+  width: min(34rem, 78vw);
+  height: min(21rem, 44vh);
+  overflow: hidden;
+  border-radius: 26px;
+  will-change: width, height;
+  box-shadow: 0 40px 120px -30px rgb(0 0 0 / 0.9);
+}
+
+.expand__media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---------- marquee ---------- */
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee__track {
+  display: flex;
+  width: max-content;
+  animation: marquee 42s linear infinite;
+}
+.marquee:hover .marquee__track {
+  animation-play-state: paused;
+}
+
+/* ---------- reduced motion ----------
+   Kill the choreography, keep the content. Every scroll-driven
+   component also checks this in JS before registering triggers. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .marquee__track {
+    animation: none;
+  }
+  /* Nothing will ever grow this card, so present it at its final size
+     rather than leaving a stamp-sized video in a full-height section. */
+  .expand__media {
+    width: min(72rem, 92vw);
+    height: min(34rem, 60vh);
+  }
+}

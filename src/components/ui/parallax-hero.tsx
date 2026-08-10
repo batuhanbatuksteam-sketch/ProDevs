@@ -1,0 +1,167 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowDown } from "lucide-react";
+import { ProDevsLogo } from "@/components/ui/prodevs-logo";
+import { prefersReducedMotion } from "@/lib/utils";
+
+/**
+ * Four plates cut from two photographs at different depths. Scroll drives
+ * each one at a different rate, so the wordmark — layer 3 — sits *inside*
+ * the landscape: the ridge in front of it eventually swallows it.
+ */
+export function ParallaxHero() {
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    if (prefersReducedMotion()) return;
+
+    const el = root.current;
+    if (!el) return;
+
+    const ctx = gsap.context(() => {
+      const stage = el.querySelector("[data-parallax-layers]");
+      if (!stage) return;
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: stage,
+          start: "0% 0%",
+          end: "100% 0%",
+          scrub: 0,
+        },
+      });
+
+      // Farther plates travel further — that difference *is* the depth cue.
+      const layers = [
+        { layer: "1", yPercent: 70 },
+        { layer: "2", yPercent: 55 },
+        { layer: "3", yPercent: 40 },
+        { layer: "4", yPercent: 10 },
+      ];
+
+      layers.forEach((l, i) => {
+        tl.to(
+          stage.querySelectorAll(`[data-parallax-layer="${l.layer}"]`),
+          { yPercent: l.yPercent, ease: "none" },
+          i === 0 ? undefined : "<",
+        );
+      });
+
+      // Entrance: the wordmark resolves out of the haze on load.
+      gsap.from("[data-hero-mark]", {
+        opacity: 0,
+        scale: 1.06,
+        filter: "blur(14px)",
+        duration: 1.8,
+        ease: "expo.out",
+      });
+      gsap.from("[data-hero-line]", {
+        opacity: 0,
+        y: 18,
+        duration: 1.2,
+        delay: 0.5,
+        stagger: 0.12,
+        ease: "expo.out",
+      });
+    }, el);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <div ref={root} className="relative">
+      <section className="parallax__header grain">
+        <div className="parallax__visuals">
+          <div data-parallax-layers className="parallax__layers">
+            {/* 1 — sky and the farthest snow line */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/media/hero-far.webp"
+              alt=""
+              width={2600}
+              height={1146}
+              loading="eager"
+              fetchPriority="high"
+              data-parallax-layer="1"
+              className="parallax__layer-img parallax__layer--far"
+            />
+
+            {/* 2 — the middle ridges */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/media/hero-mid.webp"
+              alt=""
+              width={2600}
+              height={1042}
+              loading="eager"
+              fetchPriority="high"
+              data-parallax-layer="2"
+              className="parallax__layer-img parallax__layer--mid"
+            />
+
+            {/* 3 — the brand, living at mid-depth */}
+            <div data-parallax-layer="3" className="parallax__layer-title">
+              <div className="w-full max-w-[min(88vw,58rem)]">
+                <ProDevsLogo
+                  data-hero-mark
+                  title="ProDevs"
+                  className="w-full text-chalk drop-shadow-[0_18px_60px_rgba(0,0,0,0.75)]"
+                />
+              </div>
+            </div>
+
+            {/* 4 — the near ridge, with the figure that reads the scale */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/media/hero-near.webp"
+              alt="Bir dağ sırtında duran ve uzaktaki zirvelere bakan kişinin silueti"
+              width={2600}
+              height={1358}
+              loading="eager"
+              fetchPriority="high"
+              data-parallax-layer="4"
+              className="parallax__layer-img parallax__layer--near"
+            />
+          </div>
+
+          <div aria-hidden="true" className="parallax__vignette" />
+          <div aria-hidden="true" className="parallax__sky-scrim" />
+          <div className="parallax__fade" />
+        </div>
+
+        {/* Foreground copy — outside the parallax rig so it stays readable. */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10">
+          <div className="shell pb-10 lg:pb-14">
+            <div className="flex flex-col gap-6 border-t border-line/60 pt-6 sm:flex-row sm:items-end sm:justify-between">
+              <p
+                data-hero-line
+                className="max-w-md text-balance text-sm leading-relaxed text-mist sm:text-base"
+              >
+                Markanızı ilk saniyede anlatan, hızlı ve akılda kalıcı web
+                siteleri kuruyoruz.{" "}
+                <span className="text-haze">
+                  Tasarım, geliştirme ve animasyon tek elden.
+                </span>
+              </p>
+
+              <div
+                data-hero-line
+                className="flex items-center gap-3 text-haze"
+                aria-hidden="true"
+              >
+                <ArrowDown className="size-4 animate-bounce text-signal" />
+                <span className="tech-tag">
+                  GSAP ScrollTrigger · 4 derinlik katmanı
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
