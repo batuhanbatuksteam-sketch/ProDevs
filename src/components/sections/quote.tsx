@@ -16,10 +16,29 @@ const PROJECT_TYPES = [
 
 type Status = "idle" | "sending" | "sent" | "error";
 
+/** Restates the whole form in the WhatsApp composer, so a handed-off lead
+ *  carries exactly what an emailed one would. */
+function summaryMessage(d: Record<string, string>, type: string) {
+  return [
+    "Merhaba ProDevs, teklif talebim:",
+    "",
+    `Ad soyad: ${d.name}`,
+    `E-posta: ${d.email}`,
+    `Telefon: ${d.phone}`,
+    `Proje türü: ${type}`,
+    d.detail?.trim() ? `Detay: ${d.detail.trim()}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
 export function Quote() {
   const [type, setType] = useState<string>(PROJECT_TYPES[0]);
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  /** False when the server has no mail transport configured. */
+  const [delivered, setDelivered] = useState(true);
+  const [handoff, setHandoff] = useState<string>(whatsappLink());
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -39,14 +58,23 @@ export function Quote() {
       return;
     }
 
+    const link = whatsappLink(summaryMessage(data, type));
+    setHandoff(link);
     setStatus("sending");
+
     try {
       const res = await fetch("/api/quote", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...data, type }),
       });
-      setStatus(res.ok ? "sent" : "error");
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setStatus("error");
+        return;
+      }
+      setDelivered(json.delivered !== false);
+      setStatus("sent");
     } catch {
       setStatus("error");
     }
@@ -60,20 +88,42 @@ export function Quote() {
             <div className="mx-auto mb-6 grid size-14 place-items-center rounded-full bg-signal text-ink">
               <Check className="size-7" strokeWidth={2.5} />
             </div>
-            <h2 className="display mb-4 text-3xl">Talebiniz bize ulaştı.</h2>
-            <p className="mb-8 text-pretty leading-relaxed text-mist">
-              En geç bir iş günü içinde e-posta ile dönüş yapıyoruz. Daha hızlı
-              ilerlemek isterseniz WhatsApp'tan yazın, aynı gün konuşalım.
-            </p>
+
+            {delivered ? (
+              <>
+                <h2 className="display mb-4 text-3xl">Talebiniz bize ulaştı.</h2>
+                <p className="mb-8 text-pretty leading-relaxed text-mist">
+                  En geç bir iş günü içinde e-posta ile dönüş yapıyoruz. Daha
+                  hızlı ilerlemek isterseniz WhatsApp'tan yazın, aynı gün
+                  konuşalım.
+                </p>
+              </>
+            ) : (
+              <>
+                <h2 className="display mb-4 text-3xl">Son bir adım kaldı.</h2>
+                <p className="mb-8 text-pretty leading-relaxed text-mist">
+                  Bilgilerinizi hazırladık. Aşağıdaki düğme WhatsApp'ı
+                  doldurulmuş mesajla açar — göndermeniz yeterli, aynı gün
+                  dönüş yapıyoruz.
+                </p>
+              </>
+            )}
+
             <a
-              href={whatsappLink()}
+              href={handoff}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-signal px-6 py-3.5 font-semibold text-ink transition-transform duration-200 hover:scale-[1.03] active:scale-95"
             >
               <MessageCircle className="size-5" />
-              WhatsApp'tan yaz
+              {delivered ? "WhatsApp'tan yaz" : "WhatsApp'tan gönder"}
             </a>
+
+            {!delivered && (
+              <p className="tech-tag mt-6">
+                Ya da doğrudan arayın: {site.phoneDisplay}
+              </p>
+            )}
           </div>
         </div>
       </section>
@@ -136,6 +186,13 @@ export function Quote() {
         </div>
 
         <form onSubmit={onSubmit} noValidate className="space-y-7">
+          {/* Honeypot — off-screen rather than display:none, which some bots
+              check for. Never focusable, never announced. */}
+          <div aria-hidden="true" className="absolute left-[-9999px] top-0 h-0 overflow-hidden">
+            <label htmlFor="f-company">Şirket (boş bırakın)</label>
+            <input id="f-company" name="company" tabIndex={-1} autoComplete="off" />
+          </div>
+
           <Field
             label="Ad soyad"
             name="name"

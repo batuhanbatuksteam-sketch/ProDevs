@@ -74,13 +74,30 @@ npm audit          # 0 vulnerabilities görmelisiniz
 
 Bu sayıları değiştirmeden önce yeniden ölçün.
 
+## Teklif formu
+
+Form kurulum gerektirmeden çalışır. `/api/quote` yanıtında `delivered`
+alanını döner ve arayüz buna göre davranır:
+
+| Durum | Ne oluyor |
+| --- | --- |
+| `RESEND_API_KEY` **yok** | Talep sunucuya loglanır, ziyaretçiye "Son bir adım kaldı" ekranı çıkar ve tüm form bilgileri doldurulmuş halde WhatsApp'a devredilir |
+| `RESEND_API_KEY` **var** | E-posta gönderilir (`reply_to` müşterinin adresi), normal teşekkür ekranı çıkar |
+
+Yani anahtar eklenene kadar da hiçbir talep kaybolmaz. E-postayı açmak için
+`.env.example`'daki üç değeri Vercel > Settings > Environment Variables'a
+girmek yeterli, kodda değişiklik gerekmez.
+
+Korumalar: honeypot alanı (`company`) ve IP başına dakikada 5 istek sınırı.
+Sınır sunucu belleğinde tutulduğu için her serverless örneği kendi sayacını
+tutar — kaba bir yavaşlatma, tam koruma değil.
+
 ## Yapılacak
 
-- [ ] **E-posta gönderimi.** `src/app/api/quote/route.ts` şu an doğrulama yapıp
-      `console.info` ile logluyor. Resend / Nodemailer / CRM webhook'u
-      `TODO(mail)` satırının yerine koyun — istemci tarafında değişiklik
-      gerekmiyor.
 - [ ] Alan adı ve `metadataBase` (`src/app/layout.tsx`) güncellemesi.
+- [ ] İsteğe bağlı: Resend'de kendi alan adınızı doğrulayıp
+      `QUOTE_FROM_EMAIL`'i `onboarding@resend.dev` yerine kendi adresinizle
+      değiştirin.
 
 ## Erişilebilirlik notları
 
