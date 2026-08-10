@@ -3,12 +3,12 @@ import { nav, site, whatsappLink } from "@/lib/site";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line bg-ink-2/40">
+    <footer className="border-t border-edge bg-surface/40">
       <div className="shell py-16 lg:py-20">
         <div className="grid gap-12 lg:grid-cols-[1.2fr_1fr_1fr]">
           <div>
-            <ProDevsLogo className="mb-6 h-5 w-auto text-chalk" />
-            <p className="max-w-xs text-pretty text-sm leading-relaxed text-haze">
+            <ProDevsLogo className="mb-6 h-5 w-auto text-heading" />
+            <p className="max-w-xs text-pretty text-sm leading-relaxed text-muted">
               {site.tagline} {site.city} merkezli, Türkiye'nin her yerinden
               markalarla uzaktan çalışıyoruz.
             </p>
@@ -21,7 +21,7 @@ export function SiteFooter() {
                 <li key={n.href}>
                   <a
                     href={n.href}
-                    className="text-mist transition-colors hover:text-signal"
+                    className="text-body transition-colors hover:text-signal"
                   >
                     {n.label}
                   </a>
@@ -36,7 +36,7 @@ export function SiteFooter() {
               <li>
                 <a
                   href={`tel:${site.phone}`}
-                  className="font-mono text-mist transition-colors hover:text-signal"
+                  className="font-mono text-body transition-colors hover:text-signal"
                 >
                   {site.phoneDisplay}
                 </a>
@@ -44,7 +44,7 @@ export function SiteFooter() {
               <li>
                 <a
                   href={`mailto:${site.email}`}
-                  className="font-mono text-mist transition-colors hover:text-signal"
+                  className="font-mono text-body transition-colors hover:text-signal"
                 >
                   {site.email}
                 </a>
@@ -54,7 +54,7 @@ export function SiteFooter() {
                   href={whatsappLink()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-mist transition-colors hover:text-signal"
+                  className="text-body transition-colors hover:text-signal"
                 >
                   WhatsApp
                 </a>
@@ -63,7 +63,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col gap-3 border-t border-line pt-8 text-xs text-haze sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-16 flex flex-col gap-3 border-t border-edge pt-8 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} {site.name}. Tüm hakları saklıdır.
           </p>

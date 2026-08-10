@@ -82,17 +82,17 @@ export function Quote() {
 
   if (status === "sent") {
     return (
-      <section id="teklif" className="border-t border-line py-28 lg:py-40">
+      <section id="teklif" className="border-t border-edge py-28 lg:py-40">
         <div className="shell">
-          <div className="mx-auto max-w-xl rounded-2xl border border-signal/30 bg-signal-deep/40 p-10 text-center lg:p-14">
-            <div className="mx-auto mb-6 grid size-14 place-items-center rounded-full bg-signal text-ink">
+          <div className="mx-auto max-w-xl rounded-2xl border border-signal/30 bg-signal-soft p-10 text-center lg:p-14">
+            <div className="mx-auto mb-6 grid size-14 place-items-center rounded-full bg-signal text-bg">
               <Check className="size-7" strokeWidth={2.5} />
             </div>
 
             {delivered ? (
               <>
                 <h2 className="display mb-4 text-3xl">Talebiniz bize ulaştı.</h2>
-                <p className="mb-8 text-pretty leading-relaxed text-mist">
+                <p className="mb-8 text-pretty leading-relaxed text-body">
                   En geç bir iş günü içinde e-posta ile dönüş yapıyoruz. Daha
                   hızlı ilerlemek isterseniz WhatsApp'tan yazın, aynı gün
                   konuşalım.
@@ -101,7 +101,7 @@ export function Quote() {
             ) : (
               <>
                 <h2 className="display mb-4 text-3xl">Son bir adım kaldı.</h2>
-                <p className="mb-8 text-pretty leading-relaxed text-mist">
+                <p className="mb-8 text-pretty leading-relaxed text-body">
                   Bilgilerinizi hazırladık. Aşağıdaki düğme WhatsApp'ı
                   doldurulmuş mesajla açar — göndermeniz yeterli, aynı gün
                   dönüş yapıyoruz.
@@ -113,7 +113,7 @@ export function Quote() {
               href={handoff}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-signal px-6 py-3.5 font-semibold text-ink transition-transform duration-200 hover:scale-[1.03] active:scale-95"
+              className="inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-signal px-6 py-3.5 font-semibold text-bg transition-transform duration-200 hover:scale-[1.03] active:scale-95"
             >
               <MessageCircle className="size-5" />
               {delivered ? "WhatsApp'tan yaz" : "WhatsApp'tan gönder"}
@@ -131,7 +131,7 @@ export function Quote() {
   }
 
   return (
-    <section id="teklif" className="relative border-t border-line py-28 lg:py-40">
+    <section id="teklif" className="relative border-t border-edge py-28 lg:py-40">
       <div className="shell grid gap-16 lg:grid-cols-[0.85fr_1fr] lg:gap-24">
         <div>
           <p className="eyebrow mb-6">06 — Teklif</p>
@@ -139,38 +139,38 @@ export function Quote() {
             className="display mb-8 text-[clamp(2rem,5vw,3.6rem)]"
             lines={["Projenizi anlatın,", <span key="b" className="text-signal">fiyatı konuşalım.</span>]}
           />
-          <p className="mb-10 max-w-md text-pretty leading-relaxed text-haze">
+          <p className="mb-10 max-w-md text-pretty leading-relaxed text-muted">
             Formu doldurmanız iki dakika sürer. Kapsamı netleştirmek için tek bir
             görüşme yapar, ardından sabit fiyatlı ve tarihli bir teklif
             göndeririz. Sürpriz kalem çıkmaz.
           </p>
 
-          <dl className="space-y-5 border-t border-line pt-8 text-sm">
+          <dl className="space-y-5 border-t border-edge pt-8 text-sm">
             <div className="flex items-baseline justify-between gap-6">
-              <dt className="text-haze">Telefon</dt>
+              <dt className="text-muted">Telefon</dt>
               <dd>
                 <a
                   href={`tel:${site.phone}`}
-                  className="font-mono text-chalk transition-colors hover:text-signal"
+                  className="font-mono text-heading transition-colors hover:text-signal"
                 >
                   {site.phoneDisplay}
                 </a>
               </dd>
             </div>
             <div className="flex items-baseline justify-between gap-6">
-              <dt className="text-haze">E-posta</dt>
+              <dt className="text-muted">E-posta</dt>
               <dd>
                 <a
                   href={`mailto:${site.email}`}
-                  className="font-mono text-chalk transition-colors hover:text-signal"
+                  className="font-mono text-heading transition-colors hover:text-signal"
                 >
                   {site.email}
                 </a>
               </dd>
             </div>
             <div className="flex items-baseline justify-between gap-6">
-              <dt className="text-haze">Dönüş süresi</dt>
-              <dd className="text-chalk">1 iş günü</dd>
+              <dt className="text-muted">Dönüş süresi</dt>
+              <dd className="text-heading">1 iş günü</dd>
             </div>
           </dl>
 
@@ -178,7 +178,7 @@ export function Quote() {
             href={whatsappLink()}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-8 inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-signal/40 px-5 py-3 text-sm font-medium text-signal transition-colors duration-200 hover:bg-signal hover:text-ink"
+            className="mt-8 inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-signal/40 px-5 py-3 text-sm font-medium text-signal transition-colors duration-200 hover:bg-signal hover:text-bg"
           >
             <MessageCircle className="size-4" />
             WhatsApp'tan hemen yaz
@@ -227,21 +227,21 @@ export function Quote() {
           />
 
           <div>
-            <label htmlFor="detail" className="mb-2.5 block text-sm font-medium text-chalk">
+            <label htmlFor="detail" className="mb-2.5 block text-sm font-medium text-heading">
               Kısaca projeniz{" "}
-              <span className="font-normal text-haze">(isteğe bağlı)</span>
+              <span className="font-normal text-muted">(isteğe bağlı)</span>
             </label>
             <textarea
               id="detail"
               name="detail"
               rows={4}
               placeholder="Ne sattığınızı, varsa mevcut sitenizi ve aklınızdaki tarihi yazın."
-              className="w-full resize-y rounded-xl border border-line bg-ink-2 px-4 py-3.5 text-[0.95rem] text-chalk placeholder:text-haze/60 transition-colors focus:border-signal focus:outline-none"
+              className="w-full resize-y rounded-xl border border-edge bg-surface px-4 py-3.5 text-[0.95rem] text-heading placeholder:text-muted/60 transition-colors focus:border-signal focus:outline-none"
             />
           </div>
 
           {status === "error" && (
-            <p role="alert" className="rounded-xl border border-ember/40 bg-ember/10 px-4 py-3 text-sm text-ember">
+            <p role="alert" className="rounded-xl border border-ember/40 bg-ember-soft px-4 py-3 text-sm text-ember">
               Gönderemedik. Lütfen tekrar deneyin ya da {site.phoneDisplay}{" "}
               numarasından WhatsApp'tan yazın.
             </p>
@@ -250,7 +250,7 @@ export function Quote() {
           <button
             type="submit"
             disabled={status === "sending"}
-            className="group inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-signal px-8 py-4 font-semibold text-ink transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] disabled:cursor-wait disabled:opacity-70 sm:w-auto"
+            className="group inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-signal px-8 py-4 font-semibold text-bg transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] disabled:cursor-wait disabled:opacity-70 sm:w-auto"
           >
             {status === "sending" ? (
               <>
@@ -289,7 +289,7 @@ function Field({
   const id = `f-${name}`;
   return (
     <div>
-      <label htmlFor={id} className="mb-2.5 block text-sm font-medium text-chalk">
+      <label htmlFor={id} className="mb-2.5 block text-sm font-medium text-heading">
         {label}
       </label>
       <input
@@ -298,8 +298,8 @@ function Field({
         aria-invalid={!!error}
         aria-describedby={error ? `${id}-err` : hint ? `${id}-hint` : undefined}
         className={cn(
-          "w-full rounded-xl border bg-ink-2 px-4 py-3.5 text-[0.95rem] text-chalk placeholder:text-haze/60 transition-colors focus:outline-none",
-          error ? "border-ember focus:border-ember" : "border-line focus:border-signal",
+          "w-full rounded-xl border bg-surface px-4 py-3.5 text-[0.95rem] text-heading placeholder:text-muted/60 transition-colors focus:outline-none",
+          error ? "border-ember focus:border-ember" : "border-edge focus:border-signal",
         )}
         {...rest}
       />
@@ -308,7 +308,7 @@ function Field({
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-2 text-sm text-haze">
+        <p id={`${id}-hint`} className="mt-2 text-sm text-muted">
           {hint}
         </p>
       ) : null}
@@ -329,7 +329,7 @@ function ChipGroup({
 }) {
   return (
     <fieldset>
-      <legend className="mb-3 text-sm font-medium text-chalk">{legend}</legend>
+      <legend className="mb-3 text-sm font-medium text-heading">{legend}</legend>
       <div className="flex flex-wrap gap-2.5">
         {options.map((o) => (
           <button
@@ -340,8 +340,8 @@ function ChipGroup({
             className={cn(
               "cursor-pointer rounded-full border px-4 py-2.5 text-sm transition-colors duration-200",
               value === o
-                ? "border-signal bg-signal text-ink"
-                : "border-line text-mist hover:border-signal/50 hover:text-chalk",
+                ? "border-signal bg-signal text-bg"
+                : "border-edge text-body hover:border-signal/50 hover:text-heading",
             )}
           >
             {o}

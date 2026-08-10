@@ -5,6 +5,16 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { cn, prefersReducedMotion } from "@/lib/utils";
 
+/*
+ * Every effect here wraps its tweens in gsap.context() and cleans up with
+ * ctx.revert(), never a bare kill().
+ *
+ * Killing a `from` tween leaves its start values applied. When React
+ * re-runs the effect, the new `from` reads that stuck value as the end
+ * state and animates 110% -> 110% — a heading that never arrives, clipped
+ * by its own overflow-hidden wrapper. revert() puts the DOM back first.
+ */
+
 type RevealProps = {
   children: React.ReactNode;
   className?: string;
@@ -31,22 +41,19 @@ export function Reveal({
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
 
-    const targets = stagger ? Array.from(el.children) : el;
+    const ctx = gsap.context(() => {
+      gsap.from(stagger ? Array.from(el.children) : el, {
+        opacity: 0,
+        y: 34,
+        duration: 1,
+        delay,
+        ease: "expo.out",
+        stagger: stagger ? 0.09 : 0,
+        scrollTrigger: { trigger: el, start: "top 88%", once: true },
+      });
+    }, el);
 
-    const tween = gsap.from(targets, {
-      opacity: 0,
-      y: 34,
-      duration: 1,
-      delay,
-      ease: "expo.out",
-      stagger: stagger ? 0.09 : 0,
-      scrollTrigger: { trigger: el, start: "top 86%", once: true },
-    });
-
-    return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
-    };
+    return () => ctx.revert();
   }, [delay, stagger]);
 
   return (
@@ -76,18 +83,17 @@ export function MaskedLines({
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
 
-    const tween = gsap.from(el.querySelectorAll("[data-line-inner]"), {
-      yPercent: 110,
-      duration: 1.15,
-      ease: "expo.out",
-      stagger: 0.11,
-      scrollTrigger: { trigger: el, start: "top 82%", once: true },
-    });
+    const ctx = gsap.context(() => {
+      gsap.from("[data-line-inner]", {
+        yPercent: 110,
+        duration: 1.15,
+        ease: "expo.out",
+        stagger: 0.11,
+        scrollTrigger: { trigger: el, start: "top 88%", once: true },
+      });
+    }, el);
 
-    return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
-    };
+    return () => ctx.revert();
   }, []);
 
   return (
@@ -120,27 +126,35 @@ export function Counter({
     const el = ref.current;
     if (!el) return;
 
+    const settled = value.toFixed(decimals) + suffix;
     if (prefersReducedMotion()) {
-      el.textContent = value.toFixed(decimals) + suffix;
+      el.textContent = settled;
       return;
     }
 
-    const obj = { n: 0 };
-    const tween = gsap.to(obj, {
-      n: value,
-      duration: 1.9,
-      ease: "power2.out",
-      onUpdate: () => {
-        el.textContent = obj.n.toFixed(decimals) + suffix;
-      },
-      scrollTrigger: { trigger: el, start: "top 88%", once: true },
-    });
+    const ctx = gsap.context(() => {
+      const obj = { n: 0 };
+      gsap.to(obj, {
+        n: value,
+        duration: 1.9,
+        ease: "power2.out",
+        onUpdate: () => {
+          el.textContent = obj.n.toFixed(decimals) + suffix;
+        },
+        // Text content is not a style, so revert() cannot restore it.
+        // Settle on the real number explicitly.
+        onComplete: () => {
+          el.textContent = settled;
+        },
+        scrollTrigger: { trigger: el, start: "top 92%", once: true },
+      });
+    }, el);
 
     return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
+      ctx.revert();
+      el.textContent = settled;
     };
   }, [value, suffix, decimals]);
 
-  return <span ref={ref}>0{suffix}</span>;
+  return <span ref={ref}>{value.toFixed(decimals) + suffix}</span>;
 }

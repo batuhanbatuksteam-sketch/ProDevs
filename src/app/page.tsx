@@ -20,9 +20,9 @@ export default function Home() {
         <Manifesto />
 
         <ScrollExpansion
-          src="/media/clouds.mp4"
-          poster="/media/clouds-poster.webp"
-          label="Bulutların üzerinde alacakaranlık dağ manzarası"
+          src="/media/alpine.mp4"
+          poster="/media/alpine-poster.webp"
+          label="Karlı Alp zirveleri üzerinde gündüz çekimi"
           techTag="ScrollTrigger pin + scrub · width/height tween"
         />
 

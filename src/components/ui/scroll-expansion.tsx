@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { prefersReducedMotion } from "@/lib/utils";
@@ -20,35 +20,63 @@ type Props = {
 export function ScrollExpansion({ src, poster, label, techTag }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const [ready, setReady] = useState(false);
+
+  /* Playback is kept separate from the scroll rig. The card used to sit
+     there as a dark rectangle because `preload="metadata"` fetched no
+     frames and a rejected autoplay promise was swallowed silently. Now the
+     poster covers the gap, and playback is retried whenever the browser
+     hands us a chance. */
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+
+    const markReady = () => setReady(true);
+    const attempt = () => {
+      v.play()
+        .then(markReady)
+        .catch(() => {
+          // Autoplay refused (battery saver, iOS low-power). The poster
+          // stays up and we try again on the next user gesture.
+          if (v.readyState >= 2) markReady();
+        });
+    };
+
+    if (v.readyState >= 2) attempt();
+    v.addEventListener("loadeddata", attempt);
+    v.addEventListener("canplay", attempt);
+    document.addEventListener("touchstart", attempt, { once: true, passive: true });
+    document.addEventListener("click", attempt, { once: true });
+
+    return () => {
+      v.removeEventListener("loadeddata", attempt);
+      v.removeEventListener("canplay", attempt);
+      document.removeEventListener("touchstart", attempt);
+      document.removeEventListener("click", attempt);
+    };
+  }, []);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const el = root.current;
-    if (!el) return;
-
-    // Autoplay is best-effort: a rejected promise here is normal on
-    // battery-saver and must not break the rest of the section.
-    video.current?.play().catch(() => {});
-
-    if (prefersReducedMotion()) return;
+    if (!el || prefersReducedMotion()) return;
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: el,
           start: "top top",
-          end: "+=170%",
-          scrub: 0.8,
+          // Was +=170%, which made the growth feel like it dragged.
+          end: "+=95%",
+          scrub: 0.55,
           pin: true,
           anticipatePin: 1,
-          // Web fonts swap in after this runs and reflow everything above,
-          // which otherwise leaves start/end measured against a stale layout.
           invalidateOnRefresh: true,
         },
       });
 
-      // Starts from the size .expand__media already carries in CSS, so the
-      // card is never briefly full-screen before the trigger takes over.
+      // Explicit durations: with GSAP's 0.5s default the media finished long
+      // before the copy started, leaving a dead stretch of scroll.
       tl.to(
         "[data-expand-media]",
         {
@@ -60,9 +88,8 @@ export function ScrollExpansion({ src, poster, label, techTag }: Props) {
         },
         0,
       )
-        .fromTo(
+        .to(
           "[data-expand-backdrop]",
-          { scale: 1.12, opacity: 0.55 },
           { scale: 1, opacity: 0, duration: 0.8, ease: "power1.inOut" },
           0,
         )
@@ -70,7 +97,7 @@ export function ScrollExpansion({ src, poster, label, techTag }: Props) {
           "[data-expand-tag]",
           { opacity: 0, y: 14 },
           { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" },
-          0.66,
+          0.6,
         );
     }, el);
 
@@ -78,17 +105,27 @@ export function ScrollExpansion({ src, poster, label, techTag }: Props) {
   }, []);
 
   return (
-    <section ref={root} className="expand__stage bg-ink" id="deneyim">
+    <section ref={root} className="expand__stage" id="deneyim">
       {/* Ambient still behind the plate; dissolves as the video takes over. */}
       <div
         data-expand-backdrop
         aria-hidden="true"
-        className="absolute inset-0 bg-cover bg-center"
+        className="absolute inset-0 scale-110 bg-cover bg-center opacity-25"
         style={{ backgroundImage: `url(${poster})` }}
       />
-      <div aria-hidden="true" className="absolute inset-0 bg-ink/70" />
+      <div aria-hidden="true" className="absolute inset-0 bg-bg/55" />
 
       <div data-expand-media className="expand__media z-20">
+        {/* Holds the frame until the first video frame can be decoded. */}
+        <div
+          aria-hidden="true"
+          className="expand__poster"
+          style={{
+            backgroundImage: `url(${poster})`,
+            opacity: ready ? 0 : 1,
+          }}
+        />
+
         <video
           ref={video}
           src={src}
@@ -96,18 +133,20 @@ export function ScrollExpansion({ src, poster, label, techTag }: Props) {
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="auto"
+          data-ready={ready}
           aria-label={label}
         />
+
+        {/* Just enough scrim to keep the caption legible on any frame. */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-ink/25"
+          className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/45 to-transparent"
         />
 
-        {/* The only mark on the frame, and only once it owns the viewport. */}
         <p
           data-expand-tag
-          className="tech-tag absolute bottom-6 left-6 lg:bottom-10 lg:left-12"
+          className="tech-tag absolute bottom-6 left-6 !text-white/80 lg:bottom-10 lg:left-12"
         >
           {techTag}
         </p>

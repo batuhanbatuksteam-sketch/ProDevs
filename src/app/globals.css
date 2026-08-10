@@ -2,49 +2,57 @@
 
 /* ============================================================
    ProDevs — design tokens
-   Palette: alpine blue-hour dark, brand green from the logo,
-   one warm ember accent so the page isn't a single-accent cliché.
+
+   Light theme, grounded in the hero's own world: alpine morning
+   mist rather than the warm-cream default. Cool pale greys, a
+   near-black ink, the brand green darkened enough to hold 4.5:1
+   on paper, and one warm ember so the page isn't single-accent.
+
+   Names are role-based on purpose. They used to be named after
+   the dark palette (ink = background, chalk = text); inverting
+   the values would have made every name a lie.
    ============================================================ */
 @theme {
-  --color-ink: #05090c;
-  --color-ink-2: #0a1219;
-  --color-ridge: #16232e;
-  --color-line: #1e2f3d;
-  /* Quiet-but-legible: 3.8:1 on --color-ink, so large numerals can recede
-     without dropping below the WCAG large-text floor. */
-  --color-slate: #536b7d;
-  --color-haze: #7e97ab;
-  --color-mist: #c6d6e2;
-  --color-chalk: #eef4f8;
+  --color-bg: #eef2f3;
+  --color-surface: #ffffff;
+  --color-surface-2: #e2e9eb;
+  --color-edge: #cfdadd;
 
-  --color-signal: #17c964;
-  --color-signal-dim: #0e8f45;
-  --color-signal-deep: #06381f;
+  --color-heading: #0b171c;
+  --color-body: #2b3c44;
+  --color-muted: #5a6d76;
+  /* Large numerals only — 3.6:1 on --color-bg and 4.1:1 on cards, above
+     the WCAG large-text floor but quiet enough to recede. */
+  --color-muted-strong: #6f8189;
 
-  --color-ember: #f2a65a;
+  --color-signal: #0a7a3d;
+  --color-signal-strong: #06582d;
+  --color-signal-soft: #dff2e7;
+
+  --color-ember: #a4560f;
+  --color-ember-soft: #fbeee1;
 
   --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
 }
 
 /* ---------- base ---------- */
 * {
-  border-color: var(--color-line);
+  border-color: var(--color-edge);
 }
 
 html {
-  background-color: var(--color-ink);
+  background-color: var(--color-bg);
   /* Lenis drives scrolling; native smooth-scroll would fight it. */
   scroll-behavior: auto;
 }
 
 body {
-  background-color: var(--color-ink);
-  color: var(--color-mist);
+  background-color: var(--color-bg);
+  color: var(--color-body);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -53,7 +61,7 @@ body {
 
 ::selection {
   background: var(--color-signal);
-  color: var(--color-ink);
+  color: #fff;
 }
 
 :focus-visible {
@@ -62,33 +70,32 @@ body {
   border-radius: 2px;
 }
 
-/* Scrollbar, tuned to the palette rather than left as OS default. */
 ::-webkit-scrollbar {
   width: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--color-ink);
+  background: var(--color-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-ridge);
+  background: var(--color-edge);
   border-radius: 99px;
-  border: 2px solid var(--color-ink);
+  border: 2px solid var(--color-bg);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-signal-dim);
+  background: var(--color-muted-strong);
 }
 
 /* ---------- type roles ----------
-   These live in @layer components on purpose. Unlayered rules outrank every
-   layered one, so leaving them bare would let `.display` quietly beat
-   `text-signal` and friends on the same element. */
+   In @layer components on purpose. Unlayered rules outrank every
+   layered one, so leaving them bare would let `.display` quietly
+   beat `text-signal` and friends on the same element. */
 @layer components {
   .display {
     font-family: var(--font-display);
     font-weight: 800;
     letter-spacing: -0.035em;
     line-height: 0.92;
-    color: var(--color-chalk);
+    color: var(--color-heading);
     font-variation-settings: "wdth" 112;
   }
 
@@ -105,7 +112,7 @@ body {
     font-size: 0.625rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--color-haze);
+    color: var(--color-muted);
   }
 
   .shell {
@@ -121,16 +128,6 @@ body {
   }
 }
 
-.grain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.035;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
 /* ============================================================
    Parallax hero — layered depth stack.
    Each layer is a pre-cut alpha plate; GSAP drives yPercent only,
@@ -141,7 +138,7 @@ body {
   height: 100svh;
   min-height: 40rem;
   overflow: hidden;
-  background: linear-gradient(180deg, #0c1b28 0%, #0a141d 55%, var(--color-ink) 100%);
+  background: linear-gradient(180deg, #dfeaef 0%, #e8eff1 52%, var(--color-bg) 100%);
 }
 
 .parallax__visuals {
@@ -149,14 +146,19 @@ body {
   inset: 0;
 }
 
-/* Scrim under the fixed header — the sky is bright enough to swallow
-   white nav text without it — plus a vignette to hold the eye centre. */
+/* Scrim under the fixed header so dark nav text keeps its contrast
+   over the brightest part of the sky. */
 .parallax__sky-scrim {
   position: absolute;
   inset-inline: 0;
   top: 0;
-  height: 34%;
-  background: linear-gradient(180deg, rgb(3 8 12 / 0.86) 0%, rgb(3 8 12 / 0.42) 46%, transparent 100%);
+  height: 30%;
+  background: linear-gradient(
+    180deg,
+    rgb(238 242 243 / 0.92) 0%,
+    rgb(238 242 243 / 0.45) 48%,
+    transparent 100%
+  );
   pointer-events: none;
 }
 
@@ -164,9 +166,11 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    radial-gradient(120% 78% at 50% 42%, transparent 38%, rgb(3 8 12 / 0.55) 100%),
-    linear-gradient(180deg, transparent 55%, rgb(3 8 12 / 0.5) 100%);
+  background: radial-gradient(
+    124% 80% at 50% 40%,
+    transparent 42%,
+    rgb(214 226 230 / 0.5) 100%
+  );
 }
 
 .parallax__layers {
@@ -191,28 +195,33 @@ body {
   -webkit-user-drag: none;
 }
 
-/* Aerial perspective, graded: each plate is darker and cooler than the one
-   behind it, which is what sells the depth once they start moving. */
+/* Aerial perspective: each plate a touch deeper than the one behind
+   it. Brightness runs high here — the source photographs are pale
+   morning haze and the light theme should let them stay that way. */
 .parallax__layer--far {
   top: 0;
   bottom: auto;
   height: 74%;
   object-fit: cover;
-  filter: saturate(0.72) brightness(0.66) contrast(1.04);
+  filter: saturate(0.82) brightness(1.12) contrast(0.94);
 }
 
 .parallax__layer--mid {
   bottom: 14%;
-  filter: saturate(0.78) brightness(0.5) contrast(1.08);
+  filter: saturate(0.86) brightness(1.02) contrast(0.98);
 }
 
+/* The near ridge stays dark — it is the anchor the whole pale
+   composition hangs off, and the wordmark disappears behind it. */
 .parallax__layer--near {
   bottom: -16%;
-  filter: brightness(0.26) contrast(1.15);
+  filter: brightness(0.42) contrast(1.06);
 }
 
-/* Nudged below optical centre so the near ridge bites into the wordmark —
-   that overlap is the whole point of putting the brand inside the stack. */
+/* Nudged below optical centre so the near ridge bites into the
+   wordmark — that overlap is the point of putting the brand inside
+   the stack. No z-index on purpose: DOM order must keep the ridge
+   painting over the mark. */
 .parallax__layer-title {
   position: absolute;
   inset: 0;
@@ -222,23 +231,23 @@ body {
   padding-inline: 1.5rem;
   will-change: transform;
   pointer-events: none;
-  /* No z-index on purpose: DOM order must keep the near ridge painting
-     over the wordmark. Raising this would flatten the whole illusion. */
 }
 
-/* Fade the base of the hero into the page so the seam disappears. */
 .parallax__fade {
   position: absolute;
   inset-inline: 0;
   bottom: -1px;
   height: 26%;
-  background: linear-gradient(180deg, transparent, var(--color-ink) 88%);
+  background: linear-gradient(180deg, transparent, var(--color-bg) 88%);
   pointer-events: none;
 }
 
 /* ============================================================
-   Scroll expansion — the media plate grows from card to full-bleed
-   while the two halves of the title separate around it.
+   Scroll expansion — the media plate grows from card to full-bleed.
+   The collapsed size lives here, not only in the GSAP tween: without
+   a base size the element falls back to the video's intrinsic box,
+   i.e. full screen, so the card looked already-expanded while the
+   section was still scrolling into view. Keep in sync with the tween.
    ============================================================ */
 .expand__stage {
   position: relative;
@@ -246,13 +255,9 @@ body {
   overflow: hidden;
   display: grid;
   place-items: center;
+  background: var(--color-bg);
 }
 
-/* The collapsed size lives here, not only in the GSAP tween. Without a base
-   size the element falls back to the video's intrinsic box — i.e. full
-   screen — so the card looked already-expanded while the section was still
-   scrolling into view, then snapped small the instant the pin engaged.
-   Keep these two values in sync with the `from` vars in scroll-expansion.tsx. */
 .expand__media {
   position: relative;
   width: min(34rem, 78vw);
@@ -260,7 +265,8 @@ body {
   overflow: hidden;
   border-radius: 26px;
   will-change: width, height;
-  box-shadow: 0 40px 120px -30px rgb(0 0 0 / 0.9);
+  background: var(--color-surface-2);
+  box-shadow: 0 30px 90px -32px rgb(11 23 28 / 0.45);
 }
 
 .expand__media video {
@@ -268,6 +274,23 @@ body {
   height: 100%;
   object-fit: cover;
   display: block;
+  /* Fades in once the first frame is actually decodable, so the card
+     never sits there as a dark rectangle waiting for data. */
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.expand__media video[data-ready="true"] {
+  opacity: 1;
+}
+
+/* Poster stand-in while the video is still arriving. */
+.expand__poster {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transition: opacity 0.5s ease;
 }
 
 /* ---------- marquee ---------- */
@@ -302,10 +325,13 @@ body {
   .marquee__track {
     animation: none;
   }
-  /* Nothing will ever grow this card, so present it at its final size
-     rather than leaving a stamp-sized video in a full-height section. */
+  /* Nothing will ever grow this card, so present it at its final
+     size rather than leaving a stamp-sized video in a tall section. */
   .expand__media {
     width: min(72rem, 92vw);
     height: min(34rem, 60vh);
+  }
+  .expand__media video {
+    opacity: 1;
   }
 }

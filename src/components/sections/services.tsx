@@ -52,7 +52,7 @@ const SERVICES = [
 
 export function Services() {
   return (
-    <section id="hizmetler" className="relative border-t border-line py-28 lg:py-40">
+    <section id="hizmetler" className="relative border-t border-edge py-28 lg:py-40">
       <div className="shell">
         <div className="mb-16 flex flex-wrap items-end justify-between gap-6">
           <div>
@@ -62,13 +62,13 @@ export function Services() {
               lines={["Ne yapıyoruz?", "Sizin için ne kurabiliriz?"]}
             />
           </div>
-          <p className="max-w-sm text-pretty text-sm leading-relaxed text-haze">
+          <p className="max-w-sm text-pretty text-sm leading-relaxed text-muted">
             Her proje aynı yerden başlar: ne sattığınızı ve kimin satın aldığını
             anlamak. Teknoloji ondan sonra seçilir.
           </p>
         </div>
 
-        <Reveal as="ul" stagger className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+        <Reveal as="ul" stagger className="grid gap-px overflow-hidden rounded-2xl border border-edge bg-edge sm:grid-cols-2 lg:grid-cols-3">
           {SERVICES.map((s) => (
             <ServiceCard key={s.title} {...s} />
           ))}
@@ -99,7 +99,7 @@ function ServiceCard({
     <li
       ref={ref}
       onMouseMove={onMove}
-      className="group relative isolate flex flex-col gap-5 bg-ink p-8 transition-colors duration-300 lg:p-10"
+      className="group relative isolate flex flex-col gap-5 bg-surface p-8 transition-colors duration-300 lg:p-10"
     >
       <span
         aria-hidden="true"
@@ -116,11 +116,11 @@ function ServiceCard({
         aria-hidden="true"
       />
 
-      <h3 className="font-display text-xl font-semibold tracking-tight text-chalk">
+      <h3 className="font-display text-xl font-semibold tracking-tight text-heading">
         {title}
       </h3>
 
-      <p className="text-pretty text-[0.95rem] leading-relaxed text-haze">{body}</p>
+      <p className="text-pretty text-[0.95rem] leading-relaxed text-muted">{body}</p>
 
       <p className="tech-tag mt-auto pt-2">{stack}</p>
     </li>

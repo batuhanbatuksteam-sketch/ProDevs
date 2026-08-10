@@ -45,6 +45,9 @@ const STEPS = [
   },
 ] as const;
 
+/** Breathing room past the last card so it clears the viewport edge. */
+const TAIL_GAP = 48;
+
 export function Process() {
   const root = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -68,7 +71,17 @@ export function Process() {
         };
         if (!desktop || reduce) return;
 
-        const distance = () => rail.scrollWidth - window.innerWidth + 96;
+        /* The rail starts inside `.shell`, which is centred and max-width
+           capped, so on wide screens its left edge is well right of the
+           viewport. Ignoring that offset under-travelled by exactly that
+           much and left the last card clipped at the end of the scroll.
+           Measure from the rail's own untransformed position instead. */
+        const distance = () => {
+          const current = gsap.getProperty(rail, "x") as number;
+          const left = rail.getBoundingClientRect().left - current;
+          const travel = rail.scrollWidth - (window.innerWidth - left);
+          return Math.max(0, travel + TAIL_GAP);
+        };
 
         const tween = gsap.to(rail, {
           x: () => -distance(),
@@ -98,7 +111,7 @@ export function Process() {
     <section
       id="surec"
       ref={root}
-      className="relative overflow-hidden border-t border-line py-24 lg:h-screen lg:py-0"
+      className="relative overflow-hidden border-t border-edge py-24 lg:h-screen lg:py-0"
     >
       <div className="lg:flex lg:h-full lg:flex-col lg:justify-center">
         <div className="shell mb-12 lg:mb-16">
@@ -123,25 +136,25 @@ export function Process() {
             {STEPS.map((s, i) => (
               <article
                 key={s.n}
-                className="group relative flex flex-col justify-between gap-8 rounded-2xl border border-line bg-ink-2/60 p-8 transition-colors duration-300 hover:border-signal/50 lg:h-[26rem] lg:w-[24rem] lg:shrink-0 lg:p-10"
+                className="group relative flex flex-col justify-between gap-8 rounded-2xl border border-edge bg-surface p-8 transition-colors duration-300 hover:border-signal/50 lg:h-[26rem] lg:w-[24rem] lg:shrink-0 lg:p-10"
               >
                 <div>
                   <div className="mb-7 flex items-baseline justify-between">
-                    <span className="font-mono text-5xl font-light text-slate transition-colors duration-300 group-hover:text-signal lg:text-6xl">
+                    <span className="font-mono text-5xl font-light text-muted-strong transition-colors duration-300 group-hover:text-signal lg:text-6xl">
                       {s.n}
                     </span>
                     <span className="tech-tag">{s.time}</span>
                   </div>
 
-                  <h3 className="mb-4 font-display text-2xl font-semibold tracking-tight text-chalk lg:text-3xl">
+                  <h3 className="mb-4 font-display text-2xl font-semibold tracking-tight text-heading lg:text-3xl">
                     {s.title}
                   </h3>
-                  <p className="text-pretty text-[0.95rem] leading-relaxed text-haze">
+                  <p className="text-pretty text-[0.95rem] leading-relaxed text-muted">
                     {s.body}
                   </p>
                 </div>
 
-                <p className="border-t border-line pt-5 text-sm text-mist">
+                <p className="border-t border-edge pt-5 text-sm text-body">
                   <span className="text-signal">Çıktı: </span>
                   {s.out}
                 </p>
@@ -149,7 +162,7 @@ export function Process() {
                 {/* Progress rail — only meaningful on the horizontal layout. */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-10 bottom-0 hidden h-px bg-line lg:block"
+                  className="pointer-events-none absolute inset-x-10 bottom-0 hidden h-px bg-edge lg:block"
                 >
                   <span
                     className="block h-full bg-signal transition-[width] duration-500"

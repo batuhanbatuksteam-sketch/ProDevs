@@ -30,7 +30,7 @@ export function SiteHeader() {
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500",
         scrolled
-          ? "border-b border-line/70 bg-ink/80 backdrop-blur-xl"
+          ? "border-b border-edge/70 bg-bg/80 backdrop-blur-xl"
           : "border-b border-transparent bg-transparent",
       )}
     >
@@ -40,7 +40,7 @@ export function SiteHeader() {
           className="shrink-0 transition-opacity hover:opacity-70"
           aria-label="ProDevs — ana sayfa"
         >
-          <ProDevsLogo className="h-[1.15rem] w-auto text-chalk sm:h-[1.35rem]" />
+          <ProDevsLogo className="h-[1.15rem] w-auto text-heading sm:h-[1.35rem]" />
         </a>
 
         <nav className="hidden items-center gap-9 md:flex" aria-label="Ana menü">
@@ -48,7 +48,7 @@ export function SiteHeader() {
             <a
               key={item.href}
               href={item.href}
-              className="group relative py-1 text-sm text-mist transition-colors hover:text-chalk"
+              className="group relative py-1 text-sm text-body transition-colors hover:text-heading"
             >
               {item.label}
               <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-signal transition-transform duration-300 group-hover:scale-x-100" />
@@ -59,7 +59,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-2">
           <a
             href="#teklif"
-            className="hidden cursor-pointer rounded-full bg-signal px-5 py-2.5 text-sm font-semibold text-ink transition-transform duration-200 hover:scale-[1.03] active:scale-95 sm:inline-flex"
+            className="hidden cursor-pointer rounded-full bg-signal px-5 py-2.5 text-sm font-semibold text-bg transition-transform duration-200 hover:scale-[1.03] active:scale-95 sm:inline-flex"
           >
             Teklif al
           </a>
@@ -67,7 +67,7 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            className="grid size-11 cursor-pointer place-items-center rounded-full border border-line text-chalk transition-colors hover:border-signal md:hidden"
+            className="grid size-11 cursor-pointer place-items-center rounded-full border border-edge text-heading transition-colors hover:border-signal md:hidden"
             aria-expanded={open}
             aria-label={open ? "Menüyü kapat" : "Menüyü aç"}
           >
@@ -79,7 +79,7 @@ export function SiteHeader() {
       {/* Mobile sheet */}
       <div
         className={cn(
-          "grid overflow-hidden border-line bg-ink/95 backdrop-blur-xl transition-[grid-template-rows,border-width] duration-400 md:hidden",
+          "grid overflow-hidden border-edge bg-bg/95 backdrop-blur-xl transition-[grid-template-rows,border-width] duration-400 md:hidden",
           open ? "grid-rows-[1fr] border-t" : "grid-rows-[0fr] border-t-0",
         )}
       >
@@ -90,7 +90,7 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="rounded-lg px-2 py-3 text-lg text-mist transition-colors hover:bg-ridge/60 hover:text-chalk"
+                className="rounded-lg px-2 py-3 text-lg text-body transition-colors hover:bg-surface-2/60 hover:text-heading"
               >
                 {item.label}
               </a>
@@ -98,7 +98,7 @@ export function SiteHeader() {
             <a
               href="#teklif"
               onClick={() => setOpen(false)}
-              className="mt-3 rounded-full bg-signal px-5 py-3.5 text-center font-semibold text-ink"
+              className="mt-3 rounded-full bg-signal px-5 py-3.5 text-center font-semibold text-bg"
             >
               Ücretsiz teklif al
             </a>

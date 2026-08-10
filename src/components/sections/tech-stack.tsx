@@ -62,7 +62,7 @@ export function TechStack() {
     <section
       id="teknoloji"
       ref={ref}
-      className="relative overflow-hidden border-t border-line py-28 lg:py-40"
+      className="relative overflow-hidden border-t border-edge py-28 lg:py-40"
     >
       <div className="shell mb-16">
         <div className="flex flex-wrap items-end justify-between gap-6">
@@ -73,7 +73,7 @@ export function TechStack() {
               lines={["Modaya göre değil,", "işe göre seçiyoruz."]}
             />
           </div>
-          <p className="max-w-sm text-pretty text-sm leading-relaxed text-haze">
+          <p className="max-w-sm text-pretty text-sm leading-relaxed text-muted">
             Kullandığımız araçların tamamı üretimde kanıtlanmış, dokümantasyonu
             güçlü ve devri kolay teknolojiler. Siteniz bize bağımlı kalmaz.
           </p>
@@ -82,8 +82,8 @@ export function TechStack() {
 
       {/* Two marquee rails, second one reversed. */}
       <div className="marquee relative select-none" aria-hidden="true">
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-ink to-transparent lg:w-40" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-ink to-transparent lg:w-40" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-bg to-transparent lg:w-40" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-bg to-transparent lg:w-40" />
 
         <div data-rail="a" className="marquee__track">
           {[...STACK, ...STACK].map((t, i) => (
@@ -108,11 +108,11 @@ export function TechStack() {
 
       <div className="shell mt-20">
         <h3 className="eyebrow mb-6">Her projede taahhüdümüz</h3>
-        <dl className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="grid gap-px overflow-hidden rounded-2xl border border-edge bg-edge sm:grid-cols-2 lg:grid-cols-4">
           {PROOF.map((p) => (
-            <div key={p.k} className="bg-ink px-7 py-8">
+            <div key={p.k} className="bg-surface px-7 py-8">
               <dt className="tech-tag mb-3">{p.k}</dt>
-              <dd className="font-display text-3xl font-bold tracking-tight text-chalk lg:text-4xl">
+              <dd className="font-display text-3xl font-bold tracking-tight text-heading lg:text-4xl">
                 {p.v}
               </dd>
             </div>
@@ -129,8 +129,8 @@ function Chip({ label, muted = false }: { label: string; muted?: boolean }) {
     <span
       className={`mx-1.5 shrink-0 rounded-full border px-6 py-3 font-display text-lg font-medium tracking-tight lg:text-2xl ${
         muted
-          ? "border-line/70 text-haze"
-          : "border-line bg-ink-2 text-chalk"
+          ? "border-edge/70 text-muted"
+          : "border-edge bg-surface text-heading"
       }`}
     >
       {label}

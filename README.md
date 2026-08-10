@@ -33,7 +33,7 @@ Lenis · lucide-react
 | --- | --- | --- |
 | `hero-far.webp`, `hero-mid.webp` | Unsplash `photo-1552152370-fb05b25ff17d` | Unsplash License |
 | `hero-near.webp` | Unsplash `photo-1782771115889-a5aec6b27455` | Unsplash License |
-| `clouds.mp4` | Mixkit klip 4695 | Mixkit License |
+| `alpine.mp4` | Mixkit klip 4396 | Mixkit License |
 | `summit.mp4` | Mixkit klip 4283 | Mixkit License |
 
 Hero katmanları tek fotoğraftan **luminans eşiği + sütun bazlı doldurma** ile
@@ -56,7 +56,7 @@ Logo, verilen yeşil zeminli PNG'den kanal bazlı unmix ile ayrıştırılıp
 (9 Mbps / 70 ms), üç koşunun medyanı.
 
 ```
-FCP 0.42 sn · LCP 1.04 sn · toplam 4.1 MB · axe-core WCAG 2.1 AA ihlali 0
+FCP 0.43 sn · LCP 1.09 sn · toplam 4.2 MB · axe-core WCAG 2.1 AA ihlali 0
 ```
 
 Sayfadaki "İlk görüntü" değeri 0.5 sn yazıyor: ölçüm 0.42–0.46 arasında
@@ -108,3 +108,16 @@ tutar — kaba bir yavaşlatma, tam koruma değil.
 - `.display` / `.eyebrow` / `.tech-tag` sınıfları `@layer components` içinde.
   Katman dışına alınırlarsa Tailwind yardımcı sınıflarını (ör. `text-signal`)
   sessizce ezerler.
+- Palet açık tema için kontrastı doğrulanmış değerlerden oluşuyor. Renk
+  değiştirecekseniz önce `npx playwright` + axe-core denetimini çalıştırın;
+  özellikle yeşil, açık zeminde kolayca 4.5:1'in altına düşüyor.
+
+## GSAP + React: temizlikte `revert()` kullanın
+
+Scroll bileşenlerinin hepsi tween'leri `gsap.context()` içine alıp temizlikte
+`ctx.revert()` çağırıyor. Düz `tween.kill()` **kullanmayın**: `gsap.from`
+öldürüldüğünde uyguladığı başlangıç stilini geri almaz. React efekti yeniden
+bağlandığında yeni `from` bu takılı kalmış değeri bitiş değeri sanar ve
+`%110 → %110` animasyonu yapar — yani başlık `overflow-hidden` sargısının
+içinde kırpılı kalır ve hiç gelmez. Bu hata sessizdir, konsola bir şey
+düşmez.

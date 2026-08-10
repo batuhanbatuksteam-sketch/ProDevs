@@ -20,26 +20,25 @@ export function Manifesto() {
 
     // Tween colour, not opacity: the "unread" state has to stay above 4.5:1
     // on its own, because a stalled animation must never leave text unreadable.
-    const tween = gsap.fromTo(
-      el.querySelectorAll("[data-word]"),
-      { color: "#7e97ab" },
-      {
-        color: "#eef4f8",
-        ease: "none",
-        stagger: 0.6,
-        scrollTrigger: {
-          trigger: el,
-          start: "top 74%",
-          end: "bottom 58%",
-          scrub: 0.6,
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        "[data-word]",
+        { color: "#5a6d76" },
+        {
+          color: "#0b171c",
+          ease: "none",
+          stagger: 0.6,
+          scrollTrigger: {
+            trigger: el,
+            start: "top 78%",
+            end: "bottom 62%",
+            scrub: 0.6,
+          },
         },
-      },
-    );
+      );
+    }, el);
 
-    return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
-    };
+    return () => ctx.revert();
   }, []);
 
   return (
@@ -62,7 +61,7 @@ export function Manifesto() {
 
         <p
           ref={ref}
-          className="max-w-4xl text-pretty text-lg leading-[1.75] text-mist sm:text-2xl sm:leading-[1.7]"
+          className="max-w-4xl text-pretty text-lg leading-[1.75] text-body sm:text-2xl sm:leading-[1.7]"
         >
           {COPY.split(" ").map((w, i) => (
             <span key={i} data-word className="inline-block">

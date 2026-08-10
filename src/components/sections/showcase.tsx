@@ -10,8 +10,8 @@ import { prefersReducedMotion } from "@/lib/utils";
    (9 Mbps / 70 ms). Median of three runs. Re-measure before editing. */
 const METRICS = [
   { value: 0.5, suffix: " sn", decimals: 1, label: "İlk görüntü", note: "FCP · Fast 4G" },
-  { value: 1.0, suffix: " sn", decimals: 1, label: "Ana görsel yüklendi", note: "LCP · Fast 4G" },
-  { value: 4.1, suffix: " MB", decimals: 1, label: "Tüm sayfa ağırlığı", note: "Video ve görseller dahil" },
+  { value: 1.1, suffix: " sn", decimals: 1, label: "Ana görsel yüklendi", note: "LCP · Fast 4G" },
+  { value: 4.2, suffix: " MB", decimals: 1, label: "Tüm sayfa ağırlığı", note: "Video ve görseller dahil" },
   { value: 0, suffix: "", label: "Erişilebilirlik ihlali", note: "axe-core · WCAG 2.1 AA" },
 ];
 
@@ -63,7 +63,7 @@ export function Showcase() {
   }, []);
 
   return (
-    <section ref={root} className="relative border-t border-line py-24 lg:py-32">
+    <section ref={root} className="relative border-t border-edge py-24 lg:py-32">
       <div className="shell mb-14">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
@@ -82,17 +82,23 @@ export function Showcase() {
           ref={video}
           data-curtain-inner
           src="/media/summit.mp4"
-          poster="/media/clouds-poster.webp"
+          poster="/media/alpine-poster.webp"
           muted
           loop
           playsInline
-          preload="none"
+          preload="metadata"
           aria-label="Sisin içindeki karlı zirveler"
-          className="size-full scale-115 object-cover"
+          className="size-full scale-115 object-cover brightness-110"
+        />
+        {/* Edge fades only — the footage stays clear through the middle
+            instead of sitting under a full-frame wash. */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-bg to-transparent"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-ink/80 via-ink/45 to-ink"
+          className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-bg via-bg/88 to-transparent"
         />
 
         <div className="absolute inset-0 grid items-end">
@@ -111,7 +117,7 @@ export function Showcase() {
                       decimals={m.decimals ?? 0}
                     />
                   </p>
-                  <p className="text-sm font-medium text-chalk">{m.label}</p>
+                  <p className="text-sm font-medium text-heading">{m.label}</p>
                   <p className="tech-tag mt-1">{m.note}</p>
                 </li>
               ))}

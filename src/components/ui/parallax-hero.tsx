@@ -109,7 +109,7 @@ export function ParallaxHero() {
                 <ProDevsLogo
                   data-hero-mark
                   title="ProDevs"
-                  className="w-full text-chalk drop-shadow-[0_18px_60px_rgba(0,0,0,0.75)]"
+                  className="w-full text-heading drop-shadow-[0_10px_36px_rgba(238,242,243,0.85)]"
                 />
               </div>
             </div>
@@ -136,21 +136,21 @@ export function ParallaxHero() {
         {/* Foreground copy — outside the parallax rig so it stays readable. */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10">
           <div className="shell pb-10 lg:pb-14">
-            <div className="flex flex-col gap-6 border-t border-line/60 pt-6 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-col gap-6 border-t border-edge/60 pt-6 sm:flex-row sm:items-end sm:justify-between">
               <p
                 data-hero-line
-                className="max-w-md text-balance text-sm leading-relaxed text-mist sm:text-base"
+                className="max-w-md text-balance text-sm leading-relaxed text-body sm:text-base"
               >
                 Markanızı ilk saniyede anlatan, hızlı ve akılda kalıcı web
                 siteleri kuruyoruz.{" "}
-                <span className="text-haze">
+                <span className="text-muted">
                   Tasarım, geliştirme ve animasyon tek elden.
                 </span>
               </p>
 
               <div
                 data-hero-line
-                className="flex items-center gap-3 text-haze"
+                className="flex items-center gap-3 text-muted"
                 aria-hidden="true"
               >
                 <ArrowDown className="size-4 animate-bounce text-signal" />
