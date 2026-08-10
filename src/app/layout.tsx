@@ -64,8 +64,21 @@ export default function RootLayout({
   return (
     <html
       lang="tr"
+      // The inline script below writes data-theme before hydration, so the
+      // server HTML and the client DOM legitimately differ on this element.
+      suppressHydrationWarning
       className={`${archivo.variable} ${instrument.variable} ${jetbrains.variable}`}
     >
+      <head>
+        {/* Restores a saved night mode before first paint. Inline and
+            synchronous on purpose — anything deferred would let the light
+            theme flash first. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem('prodevs-theme')==='dark'){document.documentElement.dataset.theme='dark'}}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
         <a
           href="#icerik"

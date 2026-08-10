@@ -108,9 +108,29 @@ tutar — kaba bir yavaşlatma, tam koruma değil.
 - `.display` / `.eyebrow` / `.tech-tag` sınıfları `@layer components` içinde.
   Katman dışına alınırlarsa Tailwind yardımcı sınıflarını (ör. `text-signal`)
   sessizce ezerler.
-- Palet açık tema için kontrastı doğrulanmış değerlerden oluşuyor. Renk
-  değiştirecekseniz önce `npx playwright` + axe-core denetimini çalıştırın;
-  özellikle yeşil, açık zeminde kolayca 4.5:1'in altına düşüyor.
+- Her iki paletin de kontrastı doğrulanmış. Renk değiştirecekseniz **ikisini
+  birden** denetleyin; özellikle yeşil, açık zeminde kolayca 4.5:1'in altına
+  düşüyor (koyu zeminde aynı yeşil rahatça geçiyor, bu yüzden tek temada
+  test etmek yanıltıcı).
+
+## Tema
+
+Varsayılan açık. Gece modu başlıktaki güneş/ay düğmesiyle açılıyor ve
+`localStorage` içinde saklanıyor.
+
+İşletim sistemi ayarı **bilerek dikkate alınmıyor**: brief açık tema
+istedi, dolayısıyla cihazı karanlık moddaki bir ziyaretçi de açık temayla
+karşılaşıyor. Sistemi takip etmesini isterseniz `theme-toggle.tsx` içindeki
+ilk değeri `matchMedia('(prefers-color-scheme: dark)')` ile besleyin.
+
+Renkler `:root[data-theme="dark"]` altında geçersizleniyor. Renk olmayan
+tema farkları (hero pozlaması, logo haresi, gölge) da CSS değişkeni:
+`--hero-far-filter`, `--hero-mark-glow` gibi.
+
+`layout.tsx` içindeki satır içi script, temayı ilk boyamadan önce uyguluyor
+— yoksa kayıtlı gece modu bir kare açık tema gösterip sonra kararıyor.
+`<html>` üzerindeki `suppressHydrationWarning` bunun içindir: script,
+React hidrasyondan önce niteliği değiştiriyor.
 
 ## GSAP + React: temizlikte `revert()` kullanın
 

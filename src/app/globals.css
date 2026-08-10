@@ -39,6 +39,64 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Theme-dependent bits that are not colours: the hero plates need a
+   different exposure per theme, and the wordmark's halo has to be the
+   colour of whatever is behind it. */
+:root {
+  --hero-sky: linear-gradient(180deg, #dfeaef 0%, #e8eff1 52%, var(--color-bg) 100%);
+  --hero-far-filter: saturate(0.82) brightness(1.12) contrast(0.94);
+  --hero-mid-filter: saturate(0.86) brightness(1.02) contrast(0.98);
+  --hero-near-filter: brightness(0.42) contrast(1.06);
+  --hero-scrim: rgb(238 242 243 / 0.92);
+  --hero-scrim-mid: rgb(238 242 243 / 0.45);
+  --hero-vignette: rgb(214 226 230 / 0.5);
+  --hero-mark-glow: rgb(238 242 243 / 0.85);
+  --media-shadow: rgb(11 23 28 / 0.45);
+}
+
+/* ============================================================
+   Night mode — opt-in, never automatic.
+   The default stays light because that is what the brief asked for;
+   `data-theme="dark"` is written by the header toggle and restored
+   before first paint by the inline script in layout.tsx.
+   ============================================================ */
+:root[data-theme="dark"] {
+  --color-bg: #05090c;
+  --color-surface: #0a1219;
+  --color-surface-2: #16232e;
+  --color-edge: #1e2f3d;
+
+  --color-heading: #eef4f8;
+  --color-body: #c6d6e2;
+  --color-muted: #8ba4b6;
+  --color-muted-strong: #66808f;
+
+  --color-signal: #22d16d;
+  --color-signal-strong: #17a755;
+  --color-signal-soft: #06381f;
+
+  --color-ember: #f2a65a;
+  --color-ember-soft: #2a1a0c;
+
+  --hero-sky: linear-gradient(180deg, #0c1b28 0%, #0a141d 55%, var(--color-bg) 100%);
+  --hero-far-filter: saturate(0.72) brightness(0.66) contrast(1.04);
+  --hero-mid-filter: saturate(0.78) brightness(0.5) contrast(1.08);
+  --hero-near-filter: brightness(0.26) contrast(1.15);
+  --hero-scrim: rgb(3 8 12 / 0.86);
+  --hero-scrim-mid: rgb(3 8 12 / 0.42);
+  --hero-vignette: rgb(3 8 12 / 0.55);
+  --hero-mark-glow: rgb(0 0 0 / 0.7);
+  --media-shadow: rgb(0 0 0 / 0.85);
+}
+
+/* Colour-only transition so switching themes reads as a dip rather than
+   a hard cut. Excluded from transforms so it never touches the scroll rig. */
+:root[data-theme-ready] body,
+:root[data-theme-ready] body * {
+  transition: background-color 0.35s ease, border-color 0.35s ease,
+    color 0.35s ease, fill 0.35s ease;
+}
+
 /* ---------- base ---------- */
 * {
   border-color: var(--color-edge);
@@ -138,7 +196,7 @@ body {
   height: 100svh;
   min-height: 40rem;
   overflow: hidden;
-  background: linear-gradient(180deg, #dfeaef 0%, #e8eff1 52%, var(--color-bg) 100%);
+  background: var(--hero-sky);
 }
 
 .parallax__visuals {
@@ -155,8 +213,8 @@ body {
   height: 30%;
   background: linear-gradient(
     180deg,
-    rgb(238 242 243 / 0.92) 0%,
-    rgb(238 242 243 / 0.45) 48%,
+    var(--hero-scrim) 0%,
+    var(--hero-scrim-mid) 48%,
     transparent 100%
   );
   pointer-events: none;
@@ -169,7 +227,7 @@ body {
   background: radial-gradient(
     124% 80% at 50% 40%,
     transparent 42%,
-    rgb(214 226 230 / 0.5) 100%
+    var(--hero-vignette) 100%
   );
 }
 
@@ -203,19 +261,19 @@ body {
   bottom: auto;
   height: 74%;
   object-fit: cover;
-  filter: saturate(0.82) brightness(1.12) contrast(0.94);
+  filter: var(--hero-far-filter);
 }
 
 .parallax__layer--mid {
   bottom: 14%;
-  filter: saturate(0.86) brightness(1.02) contrast(0.98);
+  filter: var(--hero-mid-filter);
 }
 
 /* The near ridge stays dark — it is the anchor the whole pale
    composition hangs off, and the wordmark disappears behind it. */
 .parallax__layer--near {
   bottom: -16%;
-  filter: brightness(0.42) contrast(1.06);
+  filter: var(--hero-near-filter);
 }
 
 /* Nudged below optical centre so the near ridge bites into the
@@ -266,7 +324,7 @@ body {
   border-radius: 26px;
   will-change: width, height;
   background: var(--color-surface-2);
-  box-shadow: 0 30px 90px -32px rgb(11 23 28 / 0.45);
+  box-shadow: 0 30px 90px -32px var(--media-shadow);
 }
 
 .expand__media video {

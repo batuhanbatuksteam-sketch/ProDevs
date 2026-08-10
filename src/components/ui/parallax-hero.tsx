@@ -105,11 +105,14 @@ export function ParallaxHero() {
 
             {/* 3 — the brand, living at mid-depth */}
             <div data-parallax-layer="3" className="parallax__layer-title">
-              <div className="w-full max-w-[min(88vw,58rem)]">
+              {/* The halo lives on the wrapper: the entrance tween animates
+                  `filter` on the mark itself, and two filters on one element
+                  fight each other. */}
+              <div className="w-full max-w-[min(88vw,58rem)] [filter:drop-shadow(0_10px_36px_var(--hero-mark-glow))]">
                 <ProDevsLogo
                   data-hero-mark
                   title="ProDevs"
-                  className="w-full text-heading drop-shadow-[0_10px_36px_rgba(238,242,243,0.85)]"
+                  className="w-full text-heading"
                 />
               </div>
             </div>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { ProDevsLogo } from "@/components/ui/prodevs-logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { nav } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -57,6 +58,8 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
+
           <a
             href="#teklif"
             className="hidden cursor-pointer rounded-full bg-signal px-5 py-2.5 text-sm font-semibold text-bg transition-transform duration-200 hover:scale-[1.03] active:scale-95 sm:inline-flex"
