@@ -14,7 +14,7 @@ npm run build && npm start
 
 ## Yığın
 
-Next.js 15 (App Router) · TypeScript · Tailwind CSS v4 · GSAP + ScrollTrigger ·
+Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · GSAP + ScrollTrigger ·
 Lenis · lucide-react
 
 ## Klasörler
@@ -56,11 +56,21 @@ Logo, verilen yeşil zeminli PNG'den kanal bazlı unmix ile ayrıştırılıp
 (9 Mbps / 70 ms), üç koşunun medyanı.
 
 ```
-FCP 0.44 sn · LCP 1.03 sn · toplam 4.1 MB · axe-core WCAG 2.1 AA ihlali 0
+FCP 0.42 sn · LCP 1.04 sn · toplam 4.1 MB · axe-core WCAG 2.1 AA ihlali 0
 ```
 
-Sayfadaki "İlk görüntü" değeri 0.5 sn yazıyor: ölçüm 0.43–0.46 arasında
+Sayfadaki "İlk görüntü" değeri 0.5 sn yazıyor: ölçüm 0.42–0.46 arasında
 oynuyor, yukarı yuvarladım.
+
+## Bağımlılıkları güncel tutun
+
+Vercel, bilinen kritik açığı olan Next.js sürümlerinin **yayına alınmasını
+engelliyor** — build başarıyla biter, `Deploying outputs...` satırından sonra
+`Vulnerable version of Next.js detected` diyerek düşer. Yayına çıkmadan önce:
+
+```bash
+npm audit          # 0 vulnerabilities görmelisiniz
+```
 
 Bu sayıları değiştirmeden önce yeniden ölçün.
 
