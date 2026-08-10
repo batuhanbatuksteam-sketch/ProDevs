@@ -158,17 +158,6 @@ export function Quote() {
               </dd>
             </div>
             <div className="flex items-baseline justify-between gap-6">
-              <dt className="text-muted">E-posta</dt>
-              <dd>
-                <a
-                  href={`mailto:${site.email}`}
-                  className="font-mono text-heading transition-colors hover:text-signal"
-                >
-                  {site.email}
-                </a>
-              </dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-6">
               <dt className="text-muted">Dönüş süresi</dt>
               <dd className="text-heading">1 iş günü</dd>
             </div>

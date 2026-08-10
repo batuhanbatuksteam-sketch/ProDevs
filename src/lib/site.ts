@@ -5,7 +5,6 @@ export const site = {
   tagline: "Web sitesi değil, deneyim kuruyoruz.",
   phone: "+905306145093",
   phoneDisplay: "+90 530 614 50 93",
-  email: "merhaba@prodevs.com.tr",
   city: "İstanbul",
 } as const;
 

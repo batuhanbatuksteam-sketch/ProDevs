@@ -24,7 +24,7 @@ Lenis · lucide-react
 | `src/app/globals.css` | Tasarım token'ları, tipografi rolleri, parallax ve expansion CSS'i |
 | `src/components/ui/` | Yeniden kullanılabilir parçalar (parallax hero, scroll expansion, reveal, logo) |
 | `src/components/sections/` | Sayfaya özel bölümler |
-| `src/lib/site.ts` | Telefon, e-posta, menü — tek kaynak |
+| `src/lib/site.ts` | Telefon, menü — tek kaynak |
 | `public/media/` | Hero katmanları ve videolar |
 
 ## Görsel kaynaklar
@@ -81,12 +81,16 @@ alanını döner ve arayüz buna göre davranır:
 
 | Durum | Ne oluyor |
 | --- | --- |
-| `RESEND_API_KEY` **yok** | Talep sunucuya loglanır, ziyaretçiye "Son bir adım kaldı" ekranı çıkar ve tüm form bilgileri doldurulmuş halde WhatsApp'a devredilir |
-| `RESEND_API_KEY` **var** | E-posta gönderilir (`reply_to` müşterinin adresi), normal teşekkür ekranı çıkar |
+| İkisinden biri **yok** | Talep sunucuya loglanır, ziyaretçiye "Son bir adım kaldı" ekranı çıkar ve tüm form bilgileri doldurulmuş halde WhatsApp'a devredilir |
+| `RESEND_API_KEY` + `QUOTE_TO_EMAIL` **var** | E-posta gönderilir (`reply_to` müşterinin adresi), normal teşekkür ekranı çıkar |
 
 Yani anahtar eklenene kadar da hiçbir talep kaybolmaz. E-postayı açmak için
-`.env.example`'daki üç değeri Vercel > Settings > Environment Variables'a
+`.env.example`'daki değerleri Vercel > Settings > Environment Variables'a
 girmek yeterli, kodda değişiklik gerekmez.
+
+Sitede ProDevs'e ait bir e-posta adresi **görünmüyor**; iletişim telefon ve
+WhatsApp üzerinden. Teklif formundaki e-posta alanı ziyaretçinin kendi
+adresini toplar, o kalıyor.
 
 Korumalar: honeypot alanı (`company`) ve IP başına dakikada 5 istek sınırı.
 Sınır sunucu belleğinde tutulduğu için her serverless örneği kendi sayacını

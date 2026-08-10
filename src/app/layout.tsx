@@ -96,7 +96,6 @@ export default function RootLayout({
               name: site.name,
               description: site.tagline,
               telephone: site.phone,
-              email: site.email,
               areaServed: "TR",
               address: {
                 "@type": "PostalAddress",

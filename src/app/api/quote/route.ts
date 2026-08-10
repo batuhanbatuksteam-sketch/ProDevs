@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { site } from "@/lib/site";
 
 type Payload = {
   name?: string;
@@ -30,9 +29,11 @@ function rateLimited(ip: string) {
 
 async function sendEmail(body: Required<Pick<Payload, "name" | "email" | "phone">> & Payload) {
   const key = process.env.RESEND_API_KEY;
-  const to = process.env.QUOTE_TO_EMAIL ?? site.email;
+  const to = process.env.QUOTE_TO_EMAIL;
   const from = process.env.QUOTE_FROM_EMAIL ?? "ProDevs <onboarding@resend.dev>";
-  if (!key) return false;
+  // No inbox configured means no send — the caller then hands the
+  // visitor to WhatsApp, so the lead still arrives.
+  if (!key || !to) return false;
 
   const rows = [
     ["Ad soyad", body.name],
