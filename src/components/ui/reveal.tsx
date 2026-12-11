@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { loadMotion } from "@/lib/motion";
 import { cn, prefersReducedMotion } from "@/lib/utils";
 
 /*
@@ -37,23 +36,30 @@ export function Reveal({
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
 
-    const ctx = gsap.context(() => {
-      gsap.from(stagger ? Array.from(el.children) : el, {
-        opacity: 0,
-        y: 34,
-        duration: 1,
-        delay,
-        ease: "expo.out",
-        stagger: stagger ? 0.09 : 0,
-        scrollTrigger: { trigger: el, start: "top 88%", once: true },
-      });
-    }, el);
+    let ctx: { revert(): void } | undefined;
+    let off = false;
+    loadMotion().then(({ gsap }) => {
+      if (off) return;
+      ctx = gsap.context(() => {
+        gsap.from(stagger ? Array.from(el.children) : el, {
+          opacity: 0,
+          y: 34,
+          duration: 1,
+          delay,
+          ease: "expo.out",
+          stagger: stagger ? 0.09 : 0,
+          scrollTrigger: { trigger: el, start: "top 88%", once: true },
+        });
+      }, el);
+    });
 
-    return () => ctx.revert();
+    return () => {
+      off = true;
+      ctx?.revert();
+    };
   }, [delay, stagger]);
 
   return (
@@ -79,21 +85,28 @@ export function MaskedLines({
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
 
-    const ctx = gsap.context(() => {
-      gsap.from("[data-line-inner]", {
-        yPercent: 110,
-        duration: 1.15,
-        ease: "expo.out",
-        stagger: 0.11,
-        scrollTrigger: { trigger: el, start: "top 88%", once: true },
-      });
-    }, el);
+    let ctx: { revert(): void } | undefined;
+    let off = false;
+    loadMotion().then(({ gsap }) => {
+      if (off) return;
+      ctx = gsap.context(() => {
+        gsap.from("[data-line-inner]", {
+          yPercent: 110,
+          duration: 1.15,
+          ease: "expo.out",
+          stagger: 0.11,
+          scrollTrigger: { trigger: el, start: "top 88%", once: true },
+        });
+      }, el);
+    });
 
-    return () => ctx.revert();
+    return () => {
+      off = true;
+      ctx?.revert();
+    };
   }, []);
 
   return (
@@ -122,7 +135,6 @@ export function Counter({
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
     const el = ref.current;
     if (!el) return;
 
@@ -132,7 +144,11 @@ export function Counter({
       return;
     }
 
-    const ctx = gsap.context(() => {
+    let ctx: { revert(): void } | undefined;
+    let off = false;
+    loadMotion().then(({ gsap }) => {
+      if (off) return;
+      ctx = gsap.context(() => {
       const obj = { n: 0 };
       gsap.to(obj, {
         n: value,
@@ -148,10 +164,12 @@ export function Counter({
         },
         scrollTrigger: { trigger: el, start: "top 92%", once: true },
       });
-    }, el);
+      }, el);
+    });
 
     return () => {
-      ctx.revert();
+      off = true;
+      ctx?.revert();
       el.textContent = settled;
     };
   }, [value, suffix, decimals]);

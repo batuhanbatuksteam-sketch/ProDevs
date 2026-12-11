@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { loadMotion } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/utils";
 
 /* Numbered because this genuinely is a sequence — each step depends on the
@@ -53,58 +52,66 @@ export function Process() {
   const track = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
     const el = root.current;
     const rail = track.current;
     if (!el || !rail) return;
 
     // Below `lg` the steps stack vertically and scroll normally — a pinned
     // horizontal rail on a phone fights the user's thumb.
-    const mm = gsap.matchMedia();
+    let mm: { revert(): void } | undefined;
+    let off = false;
+    loadMotion().then(({ gsap }) => {
+      if (off) return;
+      const m = gsap.matchMedia();
+      mm = m;
 
-    mm.add(
-      { desktop: "(min-width: 1024px)", reduce: "(prefers-reduced-motion: reduce)" },
-      (ctx) => {
-        const { desktop, reduce } = ctx.conditions as {
-          desktop: boolean;
-          reduce: boolean;
-        };
-        if (!desktop || reduce) return;
+      m.add(
+        { desktop: "(min-width: 1024px)", reduce: "(prefers-reduced-motion: reduce)" },
+        (ctx) => {
+          const { desktop, reduce } = ctx.conditions as {
+            desktop: boolean;
+            reduce: boolean;
+          };
+          if (!desktop || reduce) return;
 
-        /* The rail starts inside `.shell`, which is centred and max-width
-           capped, so on wide screens its left edge is well right of the
-           viewport. Ignoring that offset under-travelled by exactly that
-           much and left the last card clipped at the end of the scroll.
-           Measure from the rail's own untransformed position instead. */
-        const distance = () => {
-          const current = gsap.getProperty(rail, "x") as number;
-          const left = rail.getBoundingClientRect().left - current;
-          const travel = rail.scrollWidth - (window.innerWidth - left);
-          return Math.max(0, travel + TAIL_GAP);
-        };
+          /* The rail starts inside `.shell`, which is centred and max-width
+             capped, so on wide screens its left edge is well right of the
+             viewport. Ignoring that offset under-travelled by exactly that
+             much and left the last card clipped at the end of the scroll.
+             Measure from the rail's own untransformed position instead. */
+          const distance = () => {
+            const current = gsap.getProperty(rail, "x") as number;
+            const left = rail.getBoundingClientRect().left - current;
+            const travel = rail.scrollWidth - (window.innerWidth - left);
+            return Math.max(0, travel + TAIL_GAP);
+          };
 
-        const tween = gsap.to(rail, {
-          x: () => -distance(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: el,
-            start: "top top",
-            end: () => `+=${distance()}`,
-            scrub: 0.7,
-            pin: true,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-          },
-        });
+          const tween = gsap.to(rail, {
+            x: () => -distance(),
+            ease: "none",
+            scrollTrigger: {
+              trigger: el,
+              start: "top top",
+              end: () => `+=${distance()}`,
+              scrub: 0.7,
+              pin: true,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+            },
+          });
 
-        return () => {
-          tween.scrollTrigger?.kill();
-          tween.kill();
-        };
-      },
-    );
+          return () => {
+            tween.scrollTrigger?.kill();
+            tween.kill();
+          };
+        },
+      );
+    });
 
-    return () => mm.revert();
+    return () => {
+      off = true;
+      mm?.revert();
+    };
   }, []);
 
   return (

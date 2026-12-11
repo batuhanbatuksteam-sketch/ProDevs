@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { loadMotion } from "@/lib/motion";
 import { ArrowDown } from "lucide-react";
 import { ProDevsLogo } from "@/components/ui/prodevs-logo";
 import { prefersReducedMotion } from "@/lib/utils";
@@ -16,60 +15,53 @@ export function ParallaxHero() {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
     if (prefersReducedMotion()) return;
 
     const el = root.current;
     if (!el) return;
 
-    const ctx = gsap.context(() => {
-      const stage = el.querySelector("[data-parallax-layers]");
-      if (!stage) return;
+    // The entrance (wordmark out of the haze, lines rising) is CSS — see
+    // the hero-mark / hero-line keyframes in globals.css — so it starts with first paint instead of
+    // waiting for the animation chunk. Only the scroll rig needs GSAP.
+    let ctx: { revert(): void } | undefined;
+    let off = false;
+    loadMotion().then(({ gsap }) => {
+      if (off) return;
+      ctx = gsap.context(() => {
+        const stage = el.querySelector("[data-parallax-layers]");
+        if (!stage) return;
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: stage,
-          start: "0% 0%",
-          end: "100% 0%",
-          scrub: 0,
-        },
-      });
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: stage,
+            start: "0% 0%",
+            end: "100% 0%",
+            scrub: 0,
+          },
+        });
 
-      // Farther plates travel further — that difference *is* the depth cue.
-      const layers = [
-        { layer: "1", yPercent: 70 },
-        { layer: "2", yPercent: 55 },
-        { layer: "3", yPercent: 40 },
-        { layer: "4", yPercent: 10 },
-      ];
+        // Farther plates travel further — that difference *is* the depth cue.
+        const layers = [
+          { layer: "1", yPercent: 70 },
+          { layer: "2", yPercent: 55 },
+          { layer: "3", yPercent: 40 },
+          { layer: "4", yPercent: 10 },
+        ];
 
-      layers.forEach((l, i) => {
-        tl.to(
-          stage.querySelectorAll(`[data-parallax-layer="${l.layer}"]`),
-          { yPercent: l.yPercent, ease: "none" },
-          i === 0 ? undefined : "<",
-        );
-      });
+        layers.forEach((l, i) => {
+          tl.to(
+            stage.querySelectorAll(`[data-parallax-layer="${l.layer}"]`),
+            { yPercent: l.yPercent, ease: "none" },
+            i === 0 ? undefined : "<",
+          );
+        });
+      }, el);
+    });
 
-      // Entrance: the wordmark resolves out of the haze on load.
-      gsap.from("[data-hero-mark]", {
-        opacity: 0,
-        scale: 1.06,
-        filter: "blur(14px)",
-        duration: 1.8,
-        ease: "expo.out",
-      });
-      gsap.from("[data-hero-line]", {
-        opacity: 0,
-        y: 18,
-        duration: 1.2,
-        delay: 0.5,
-        stagger: 0.12,
-        ease: "expo.out",
-      });
-    }, el);
-
-    return () => ctx.revert();
+    return () => {
+      off = true;
+      ctx?.revert();
+    };
   }, []);
 
   return (
@@ -79,29 +71,36 @@ export function ParallaxHero() {
           <div data-parallax-layers className="parallax__layers">
             {/* 1 — sky and the farthest snow line */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/media/hero-far.webp"
-              alt=""
-              width={2600}
-              height={1146}
-              loading="eager"
-              fetchPriority="high"
-              data-parallax-layer="1"
-              className="parallax__layer-img parallax__layer--far"
-            />
+            <picture>
+              {/* Phones get a 1600 px plate: the hero never shows more than that there. */}
+              <source media="(max-width: 767px)" srcSet="/media/hero-far-1600.webp" />
+              <img
+                src="/media/hero-far.webp"
+                alt=""
+                width={2600}
+                height={1146}
+                loading="eager"
+                fetchPriority="high"
+                data-parallax-layer="1"
+                className="parallax__layer-img parallax__layer--far"
+              />
+            </picture>
 
             {/* 2 — the middle ridges */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/media/hero-mid.webp"
-              alt=""
-              width={2600}
-              height={1042}
-              loading="eager"
-              fetchPriority="high"
-              data-parallax-layer="2"
-              className="parallax__layer-img parallax__layer--mid"
-            />
+            <picture>
+              <source media="(max-width: 767px)" srcSet="/media/hero-mid-1600.webp" />
+              <img
+                src="/media/hero-mid.webp"
+                alt=""
+                width={2600}
+                height={1042}
+                loading="eager"
+                fetchPriority="auto"
+                data-parallax-layer="2"
+                className="parallax__layer-img parallax__layer--mid"
+              />
+            </picture>
 
             {/* 3 — the brand, living at mid-depth */}
             <div data-parallax-layer="3" className="parallax__layer-title">
@@ -119,16 +118,19 @@ export function ParallaxHero() {
 
             {/* 4 — the near ridge, with the figure that reads the scale */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/media/hero-near.webp"
-              alt="Bir dağ sırtında duran ve uzaktaki zirvelere bakan kişinin silueti"
-              width={2600}
-              height={1358}
-              loading="eager"
-              fetchPriority="high"
-              data-parallax-layer="4"
-              className="parallax__layer-img parallax__layer--near"
-            />
+            <picture>
+              <source media="(max-width: 767px)" srcSet="/media/hero-near-1600.webp" />
+              <img
+                src="/media/hero-near.webp"
+                alt="Bir dağ sırtında duran ve uzaktaki zirvelere bakan kişinin silueti"
+                width={2600}
+                height={1358}
+                loading="eager"
+                fetchPriority="auto"
+                data-parallax-layer="4"
+                className="parallax__layer-img parallax__layer--near"
+              />
+            </picture>
           </div>
 
           <div aria-hidden="true" className="parallax__vignette" />

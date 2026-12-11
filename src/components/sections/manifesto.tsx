@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { loadMotion } from "@/lib/motion";
 import { MaskedLines } from "@/components/ui/reveal";
 import { prefersReducedMotion } from "@/lib/utils";
 
@@ -14,31 +13,38 @@ export function Manifesto() {
   const ref = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
 
     // Tween colour, not opacity: the "unread" state has to stay above 4.5:1
     // on its own, because a stalled animation must never leave text unreadable.
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        "[data-word]",
-        { color: "#5a6d76" },
-        {
-          color: "#0b171c",
-          ease: "none",
-          stagger: 0.6,
-          scrollTrigger: {
-            trigger: el,
-            start: "top 78%",
-            end: "bottom 62%",
-            scrub: 0.6,
+    let ctx: { revert(): void } | undefined;
+    let off = false;
+    loadMotion().then(({ gsap }) => {
+      if (off) return;
+      ctx = gsap.context(() => {
+        gsap.fromTo(
+          "[data-word]",
+          { color: "#5a6d76" },
+          {
+            color: "#0b171c",
+            ease: "none",
+            stagger: 0.6,
+            scrollTrigger: {
+              trigger: el,
+              start: "top 78%",
+              end: "bottom 62%",
+              scrub: 0.6,
+            },
           },
-        },
-      );
-    }, el);
+        );
+      }, el);
+    });
 
-    return () => ctx.revert();
+    return () => {
+      off = true;
+      ctx?.revert();
+    };
   }, []);
 
   return (

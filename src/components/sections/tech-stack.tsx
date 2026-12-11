@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { loadMotion } from "@/lib/motion";
 import { MaskedLines } from "@/components/ui/reveal";
 import { prefersReducedMotion } from "@/lib/utils";
 
@@ -36,26 +35,33 @@ export function TechStack() {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
 
     // Counter-drift: the two rails slide against each other as you scroll,
     // which reads as depth without another pinned section.
-    const ctx = gsap.context(() => {
-      gsap.to("[data-rail='a']", {
-        xPercent: -8,
-        ease: "none",
-        scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.5 },
-      });
-      gsap.to("[data-rail='b']", {
-        xPercent: 8,
-        ease: "none",
-        scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.5 },
-      });
-    }, el);
+    let ctx: { revert(): void } | undefined;
+    let off = false;
+    loadMotion().then(({ gsap }) => {
+      if (off) return;
+      ctx = gsap.context(() => {
+        gsap.to("[data-rail='a']", {
+          xPercent: -8,
+          ease: "none",
+          scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.5 },
+        });
+        gsap.to("[data-rail='b']", {
+          xPercent: 8,
+          ease: "none",
+          scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.5 },
+        });
+      }, el);
+    });
 
-    return () => ctx.revert();
+    return () => {
+      off = true;
+      ctx?.revert();
+    };
   }, []);
 
   return (

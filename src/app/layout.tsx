@@ -1,29 +1,38 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { site } from "@/lib/site";
 import "./globals.css";
 
 /* Display face: squared terminals and a width axis that echoes the
    geometry of the ProDevs wordmark. */
-const archivo = Archivo({
-  subsets: ["latin", "latin-ext"],
+const archivo = localFont({
+  /* Archivo, cut to what the site sets: weights 600–800, widths 100–112,
+     Latin + Turkish characters. 38 KB instead of two 90 KB files. */
+  src: "./fonts/archivo-prodevs.woff2",
   variable: "--font-archivo",
-  axes: ["wdth"],
+  weight: "600 800",
   display: "swap",
+  declarations: [{ prop: "font-stretch", value: "100% 112%" }],
 });
 
-const instrument = Instrument_Sans({
-  subsets: ["latin", "latin-ext"],
+const instrument = localFont({
+  /* Instrument Sans, weights 400–700, Latin + Turkish. */
+  src: "./fonts/instrument-prodevs.woff2",
   variable: "--font-instrument",
+  weight: "400 700",
   display: "swap",
 });
 
 /* Utility voice — the code vernacular the brand already speaks. */
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin", "latin-ext"],
+const jetbrains = localFont({
+  /* JetBrains Mono, weights 300–700, Latin + Turkish. Small labels only,
+     so it is not preloaded. */
+  src: "./fonts/jetbrains-prodevs.woff2",
   variable: "--font-jetbrains",
+  weight: "300 700",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {

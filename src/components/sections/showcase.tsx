@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { loadMotion } from "@/lib/motion";
 import { Counter, MaskedLines, Reveal } from "@/components/ui/reveal";
 import { prefersReducedMotion } from "@/lib/utils";
 
@@ -24,42 +23,65 @@ export function Showcase() {
   const video = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
     const el = root.current;
     if (!el) return;
 
-    video.current?.play().catch(() => {});
-    if (prefersReducedMotion()) return;
+    /* Footage starts loading only when the curtain is close to view. */
+    const v = video.current;
+    let io: IntersectionObserver | undefined;
+    if (v) {
+      io = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          io?.disconnect();
+          v.poster = "/media/alpine-poster.webp";
+          v.src = "/media/summit.mp4";
+          v.play().catch(() => {});
+        },
+        { rootMargin: "250px 0px" },
+      );
+      io.observe(v);
+    }
+    if (prefersReducedMotion()) return () => io?.disconnect();
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        "[data-curtain]",
-        { clipPath: "inset(22% 26% round 28px)" },
-        {
-          clipPath: "inset(0% 0% round 0px)",
+    let ctx: { revert(): void } | undefined;
+    let off = false;
+    loadMotion().then(({ gsap }) => {
+      if (off) return;
+      ctx = gsap.context(() => {
+        gsap.fromTo(
+          "[data-curtain]",
+          { clipPath: "inset(22% 26% round 28px)" },
+          {
+            clipPath: "inset(0% 0% round 0px)",
+            ease: "none",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 72%",
+              end: "top 6%",
+              scrub: 0.7,
+            },
+          },
+        );
+
+        gsap.to("[data-curtain-inner]", {
+          scale: 1,
           ease: "none",
           scrollTrigger: {
             trigger: el,
-            start: "top 72%",
-            end: "top 6%",
+            start: "top bottom",
+            end: "bottom top",
             scrub: 0.7,
           },
-        },
-      );
+        });
+      }, el);
+    });
 
-      gsap.to("[data-curtain-inner]", {
-        scale: 1,
-        ease: "none",
-        scrollTrigger: {
-          trigger: el,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 0.7,
-        },
-      });
-    }, el);
-
-    return () => ctx.revert();
+    return () => {
+      off = true;
+      io?.disconnect();
+      ctx?.revert();
+    };
   }, []);
 
   return (
@@ -81,12 +103,10 @@ export function Showcase() {
         <video
           ref={video}
           data-curtain-inner
-          src="/media/summit.mp4"
-          poster="/media/alpine-poster.webp"
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="none"
           aria-label="Sisin içindeki karlı zirveler"
           className="size-full scale-115 object-cover brightness-110"
         />

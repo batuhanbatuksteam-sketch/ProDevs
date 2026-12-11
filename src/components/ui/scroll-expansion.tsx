@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { loadMotion } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/utils";
 
 type Props = {
@@ -21,6 +20,25 @@ export function ScrollExpansion({ src, poster, label, techTag }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(false);
+  /* Video and poster load only as the section approaches: the first screen
+     must not wait behind 1.6 MB of footage it cannot see yet. */
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "250px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   /* Playback is kept separate from the scroll rig. The card used to sit
      there as a dark rectangle because `preload="metadata"` fetched no
@@ -42,6 +60,7 @@ export function ScrollExpansion({ src, poster, label, techTag }: Props) {
         });
     };
 
+    if (!near) return;
     if (v.readyState >= 2) attempt();
     v.addEventListener("loadeddata", attempt);
     v.addEventListener("canplay", attempt);
@@ -54,54 +73,61 @@ export function ScrollExpansion({ src, poster, label, techTag }: Props) {
       document.removeEventListener("touchstart", attempt);
       document.removeEventListener("click", attempt);
     };
-  }, []);
+  }, [near]);
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
     const el = root.current;
     if (!el || prefersReducedMotion()) return;
 
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: el,
-          start: "top top",
-          // Was +=170%, which made the growth feel like it dragged.
-          end: "+=95%",
-          scrub: 0.55,
-          pin: true,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
-      });
+    let ctx: { revert(): void } | undefined;
+    let off = false;
+    loadMotion().then(({ gsap }) => {
+      if (off) return;
+      ctx = gsap.context(() => {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: el,
+            start: "top top",
+            // Was +=170%, which made the growth feel like it dragged.
+            end: "+=95%",
+            scrub: 0.55,
+            pin: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        });
 
-      // Explicit durations: with GSAP's 0.5s default the media finished long
-      // before the copy started, leaving a dead stretch of scroll.
-      tl.to(
-        "[data-expand-media]",
-        {
-          width: "100vw",
-          height: "100svh",
-          borderRadius: 0,
-          duration: 1,
-          ease: "power2.inOut",
-        },
-        0,
-      )
-        .to(
-          "[data-expand-backdrop]",
-          { scale: 1, opacity: 0, duration: 0.8, ease: "power1.inOut" },
+        // Explicit durations: with GSAP's 0.5s default the media finished long
+        // before the copy started, leaving a dead stretch of scroll.
+        tl.to(
+          "[data-expand-media]",
+          {
+            width: "100vw",
+            height: "100svh",
+            borderRadius: 0,
+            duration: 1,
+            ease: "power2.inOut",
+          },
           0,
         )
-        .fromTo(
-          "[data-expand-tag]",
-          { opacity: 0, y: 14 },
-          { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" },
-          0.6,
-        );
-    }, el);
+          .to(
+            "[data-expand-backdrop]",
+            { scale: 1, opacity: 0, duration: 0.8, ease: "power1.inOut" },
+            0,
+          )
+          .fromTo(
+            "[data-expand-tag]",
+            { opacity: 0, y: 14 },
+            { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" },
+            0.6,
+          );
+      }, el);
+    });
 
-    return () => ctx.revert();
+    return () => {
+      off = true;
+      ctx?.revert();
+    };
   }, []);
 
   return (
@@ -111,7 +137,7 @@ export function ScrollExpansion({ src, poster, label, techTag }: Props) {
         data-expand-backdrop
         aria-hidden="true"
         className="absolute inset-0 scale-110 bg-cover bg-center opacity-25"
-        style={{ backgroundImage: `url(${poster})` }}
+        style={near ? { backgroundImage: `url(${poster})` } : undefined}
       />
       <div aria-hidden="true" className="absolute inset-0 bg-bg/55" />
 
@@ -121,19 +147,19 @@ export function ScrollExpansion({ src, poster, label, techTag }: Props) {
           aria-hidden="true"
           className="expand__poster"
           style={{
-            backgroundImage: `url(${poster})`,
+            backgroundImage: near ? `url(${poster})` : undefined,
             opacity: ready ? 0 : 1,
           }}
         />
 
         <video
           ref={video}
-          src={src}
-          poster={poster}
+          src={near ? src : undefined}
+          poster={near ? poster : undefined}
           muted
           loop
           playsInline
-          preload="auto"
+          preload={near ? "auto" : "none"}
           data-ready={ready}
           aria-label={label}
         />

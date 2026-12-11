@@ -393,3 +393,24 @@ body {
     opacity: 1;
   }
 }
+
+/* Hero entrance: the wordmark resolves out of the haze, then the two lines
+   under it rise. Plain CSS so it runs from first paint (expo.out curve,
+   same timings the GSAP version used). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-hero-mark] {
+    animation: hero-mark 1.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  [data-hero-line] {
+    animation: hero-line 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+  }
+  [data-hero-line] ~ [data-hero-line] {
+    animation-delay: 0.62s;
+  }
+}
+@keyframes hero-mark {
+  from { opacity: 0; transform: scale(1.06); filter: blur(14px); }
+}
+@keyframes hero-line {
+  from { opacity: 0; transform: translateY(18px); }
+}
